@@ -28,6 +28,7 @@ interface OrderNotificationData {
   printifyOrderId?: string | null
   masterRenderUrl: string
   customizeLater?: boolean
+  isDigitalDownload?: boolean
 }
 
 export async function sendOrderAlertEmail(data: OrderNotificationData) {
@@ -83,13 +84,23 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
   const customerHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FCFBF8; border: 1px solid #DDD5C7; padding: 32px; color: #261A13;">
       <div style="border-bottom: 2px solid #1B3027; padding-bottom: 16px; margin-bottom: 24px;">
-        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">COMMISSION VERIFIED · US ARCHIVAL PRESS</span>
-        <h1 style="font-size: 26px; margin: 6px 0 0; color: #1B3027;">Thank You for Your Order</h1>
+        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">${
+          data.isDigitalDownload
+            ? 'INSTANT DIGITAL EDITION · READY TO PRINT'
+            : 'COMMISSION VERIFIED · US ARCHIVAL PRESS'
+        }</span>
+        <h1 style="font-size: 26px; margin: 6px 0 0; color: #1B3027;">${
+          data.isDigitalDownload ? 'Your High-Res Print File Is Ready' : 'Thank You for Your Order'
+        }</h1>
       </div>
 
       <p style="font-size: 15px; line-height: 1.6;">Hello ${data.customerName || 'Collector'},</p>
       <p style="font-size: 14px; line-height: 1.6; color: #4A3B31;">
-        Your custom keepsake order has been received and locked into our US studio queue. Our craftsmen will strike your bespoke piece on museum materials and prepare your shipment.
+        ${
+          data.isDigitalDownload
+            ? 'Your custom artwork has been rendered in crisp high resolution and is ready for immediate download. Print at home or at any local print shop.'
+            : 'Your custom keepsake order has been received and locked into our US studio queue. Our craftsmen will strike your bespoke piece on museum materials and prepare your shipment.'
+        }
       </p>
 
       <div style="background: #F3EFE6; border: 1px solid #DDD5C7; padding: 20px; margin: 20px 0;">
@@ -97,24 +108,38 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
         <p style="margin: 0 0 12px; font-size: 16px; font-weight: bold; color: #1B3027;">${data.productTitle} (${data.formatLabel})</p>
         <p style="margin: 0 0 6px; font-size: 13px;"><strong>Headline:</strong> "${data.headline}"</p>
         <p style="margin: 0 0 6px; font-size: 13px;"><strong>Location & Date:</strong> ${data.locationText} · ${data.dateText}</p>
-        <p style="margin: 0; font-size: 13px;"><strong>Delivery Destination:</strong> ${addrStr}</p>
+        ${
+          data.isDigitalDownload
+            ? '<p style="margin: 0; font-size: 13px;"><strong>Delivery:</strong> Instant High-Resolution Digital Download</p>'
+            : `<p style="margin: 0; font-size: 13px;"><strong>Delivery Destination:</strong> ${addrStr}</p>`
+        }
       </div>
 
-      <div style="background: #FAF6F0; border-left: 4px solid #1B3027; padding: 14px 18px; margin-bottom: 24px;">
-        <p style="margin: 0 0 6px; font-size: 13px; font-weight: bold; color: #1B3027;">${data.customizeLater ? 'Your 1-Click Personalization Link & Proof' : 'Spot a typo? 2-Hour Proof Window Active'}</p>
-        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5C4D42;">
-          ${data.customizeLater
-            ? 'Whenever you have your exact names, dates, or quotes ready, click the button below to personalize your keepsake and preview your live proof before we strike your order.'
-            : 'You can edit your custom wording directly on our live tracking page within 2 hours of checkout before your piece goes to press.'}
-        </p>
-      </div>
+      ${
+        data.isDigitalDownload
+          ? `<div style="text-align: center; margin: 28px 0;">
+              <a href="${data.masterRenderUrl}" style="display: inline-block; background: #1B3027; color: #F7F4ED; text-decoration: none; padding: 14px 26px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.12em;">Download Your High-Resolution Print →</a>
+            </div>`
+          : `<div style="background: #FAF6F0; border-left: 4px solid #1B3027; padding: 14px 18px; margin-bottom: 24px;">
+              <p style="margin: 0 0 6px; font-size: 13px; font-weight: bold; color: #1B3027;">${data.customizeLater ? 'Your 1-Click Personalization Link & Proof' : 'Spot a typo? 2-Hour Proof Window Active'}</p>
+              <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #5C4D42;">
+                ${data.customizeLater
+                  ? 'Whenever you have your exact names, dates, or quotes ready, click the button below to personalize your keepsake and preview your live proof before we strike your order.'
+                  : 'You can edit your custom wording directly on our live tracking page within 2 hours of checkout before your piece goes to press.'}
+              </p>
+            </div>
 
-      <div style="text-align: center; margin: 28px 0;">
-        <a href="https://www.evermarkprints.com/track?q=${encodeURIComponent(data.orderId)}&edit=1" style="display: inline-block; background: #1B3027; color: #F7F4ED; text-decoration: none; padding: 12px 24px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.12em;">${data.customizeLater ? 'Personalize Your Wording & View Live Proof →' : 'Track Order & Edit Wording (2-Hour Proof Window) →'}</a>
-      </div>
+            <div style="text-align: center; margin: 28px 0;">
+              <a href="https://www.evermarkprints.com/track?q=${encodeURIComponent(data.orderId)}&edit=1" style="display: inline-block; background: #1B3027; color: #F7F4ED; text-decoration: none; padding: 12px 24px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.12em;">${data.customizeLater ? 'Personalize Your Wording & View Live Proof →' : 'Track Order & Edit Wording (2-Hour Proof Window) →'}</a>
+            </div>`
+      }
 
       <div style="border-top: 1px solid #DDD5C7; padding-top: 16px; font-size: 12px; color: #7A6F63; text-align: center;">
-        Handcrafted in our US studio (2–4 business days) · Complimentary Tracked US Delivery (3 to 5 business days transit).<br />
+        ${
+          data.isDigitalDownload
+            ? 'Instant Digital Print File · Ready for home printing, Walgreens, Staples, or local frame shops.<br />'
+            : 'Handcrafted in our US studio (2–4 business days) · Complimentary Tracked US Delivery (3 to 5 business days transit).<br />'
+        }
         Questions? Reply to this email or contact us at <a href="mailto:concierge@evermarkprints.com" style="color: #9E472A;">concierge@evermarkprints.com</a>.
       </div>
     </div>

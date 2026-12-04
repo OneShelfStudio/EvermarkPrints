@@ -78,10 +78,15 @@ export async function GET(req: Request) {
         coordsText: meta.coordsText || product.defaultCoords,
         colorwayId: meta.colorwayId || product.defaultColorway,
         frameFinishId: meta.frameFinishId || product.defaultFrame,
-        formatId: variantObj.id,
-        formatLabel: product.supportsFrameFinish
-          ? `${variantObj.label} (${frameObj.label})`
-          : variantObj.label,
+        formatId: meta.isDigitalDownload === 'yes' ? 'digital-download' : variantObj.id,
+        formatLabel:
+          meta.isDigitalDownload === 'yes'
+            ? 'Instant High-Resolution Digital Print (300 DPI)'
+            : product.supportsFrameFinish
+            ? `${variantObj.label} (${frameObj.label})`
+            : variantObj.label,
+        isDigitalDownload: meta.isDigitalDownload === 'yes',
+        masterRenderUrl: meta.customMasterUrl || '',
         giftNote: meta.giftNote || '',
         customPeaks: meta.customPeaks || '',
       },

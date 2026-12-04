@@ -288,6 +288,7 @@ export interface EvermarkProduct {
   photoUploadHint?: string
   supportsAudioUpload?: boolean
   supportsGpsLookup?: boolean
+  supportsDigitalDownload?: boolean
   supportsFrameFinish?: boolean
   allowedFrames?: FrameFinishId[]
   frameFinishHeading?: string
@@ -345,6 +346,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     mode: 'starmap',
     supportsPhotoUpload: false,
     supportsAudioUpload: false,
+    supportsDigitalDownload: true,
     supportsGpsLookup: true,
     supportsFrameFinish: true,
     allowedFrames: ['matte_black', 'walnut', 'gallery_white'],
@@ -499,6 +501,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     mode: 'soundwave',
     supportsAudioUpload: true,
     supportsPhotoUpload: false,
+    supportsDigitalDownload: true,
     supportsGpsLookup: false,
     supportsFrameFinish: false,
     frameFinishHeading: '02. Natural Carved Hardwood Stand',
@@ -645,8 +648,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '80" x 60" Oversized Tapestry & Bedspread Woven Blanket',
         dimensions: '80 x 60 in (203 x 152 cm)',
         subtitle: 'Grand heirloom scale for beds & large sectionals · Free Priority US delivery',
-        priceUsd: 94,
-        compareAtUsd: 139,
+        priceUsd: 104,
+        compareAtUsd: 149,
         badge: 'Heirloom Scale',
       },
     ],
@@ -723,6 +726,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     mode: 'coastal_chart',
     supportsPhotoUpload: false,
     supportsAudioUpload: false,
+    supportsDigitalDownload: true,
     supportsGpsLookup: true,
     supportsFrameFinish: false,
     variantStepHeading: '03. Select Natural Stone Slate Size',
@@ -733,8 +737,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '8" x 8" Square Hand-Chiseled Stone Slate + Display Feet',
         dimensions: '8 x 8 in (20.3 x 20.3 cm)',
         subtitle: 'Genuine fractured sedimentary rock slate · Includes two matte display feet',
-        priceUsd: 44,
-        compareAtUsd: 65,
+        priceUsd: 49,
+        compareAtUsd: 69,
       },
       {
         id: 'slate-7x11',
@@ -753,7 +757,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     shortTitle: 'Chiseled Stone Slate Plaque',
     subtitle: 'Hand-Fractured Raw Sedimentary Stone Slate Plaque With Display Feet & Watercolor Nautical Chart',
     badge: 'Real Chiseled Stone Slate',
-    startingPriceUsd: 44,
+    startingPriceUsd: 49,
     popularPriceUsd: 54,
     previewImage: '/mockups/coastal-bathymetry-chart-1.webp',
     mockupGallery: [
@@ -836,8 +840,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '12" x 16" Gallery Floating Framed 3-Chapter Triptych Canvas',
         dimensions: '12 x 16 in · 1.25" Deep Stretched Canvas + Solid Floating Frame',
         subtitle: 'Three-chapter milestone layout inside a single recessed hardwood floating frame · Free US delivery',
-        priceUsd: 69,
-        compareAtUsd: 99,
+        priceUsd: 76,
+        compareAtUsd: 109,
       },
       {
         id: 'triptych-16x20',
@@ -878,7 +882,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     shortTitle: 'Met · Engaged · Married Canvas',
     subtitle: 'Three-Chapter Milestone Triptych Layout Spanning a Watercolor Mountain Horizon in a 1.25" Solid Floating Frame',
     badge: '3-Chapter Gallery Statement',
-    startingPriceUsd: 69,
+    startingPriceUsd: 76,
     popularPriceUsd: 84,
     previewImage: '/mockups/met-engaged-married-triptych-1.webp',
     mockupGallery: [
@@ -945,6 +949,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     mode: 'patent_blueprint',
     supportsPhotoUpload: false,
     supportsAudioUpload: false,
+    supportsDigitalDownload: true,
     supportsGpsLookup: true,
     supportsFrameFinish: false,
     frameFinishHeading: '02. Natural Solid Hardwood Dowel Bars',
@@ -966,8 +971,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '36" x 26" Horizontal Chart Tapestry + Solid Wood Bars',
         dimensions: '36 x 26 in (91.4 x 66 cm)',
         subtitle: 'Wide nautical chart format · Crafted in North Carolina · Free US delivery',
-        priceUsd: 69,
-        compareAtUsd: 99,
+        priceUsd: 76,
+        compareAtUsd: 109,
       },
     ],
     defaultColorway: 'coastal_navy',
@@ -1155,6 +1160,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     categoryLabel: 'Floating Framed Matte Canvas',
     mode: 'vinyl_lyric',
     supportsPhotoUpload: true,
+    supportsDigitalDownload: true,
     photoUploadLabel: 'Center Vinyl Record Label Photo (Optional)',
     photoUploadHint: 'Embed your favorite wedding or couple photo inside the center record label.',
     supportsAudioUpload: true,
@@ -1298,8 +1304,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '8" x 8" Solid Birch Hardwood Plaque + Jute Hanging Cord',
         dimensions: '8 x 8 in (20.3 x 20.3 cm) · Solid Birch Wood',
         subtitle: 'UV-struck directly onto natural birch hardwood with organic woodgrain',
-        priceUsd: 44,
-        compareAtUsd: 64,
+        priceUsd: 54,
+        compareAtUsd: 74,
       },
       {
         id: 'birch-10x10',
@@ -1307,8 +1313,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '10" x 10" Gallery Solid Birch Hardwood Plaque + Jute Cord',
         dimensions: '10 x 10 in (25.4 x 25.4 cm) · Solid Birch Wood',
         subtitle: 'Our most popular pet memorial size · Includes natural jute rope hanger · Free US delivery',
-        priceUsd: 54,
-        compareAtUsd: 79,
+        priceUsd: 64,
+        compareAtUsd: 89,
         badge: 'Most Popular',
       },
       {
@@ -1327,8 +1333,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     shortTitle: 'Pet Photo & Wreath Wood Plaque',
     subtitle: 'Your Pet’s Favorite Photo Framed Inside a Gilded Watercolor Botanical Wreath on Solid Birch Hardwood',
     badge: 'Solid Birch Wood + Custom Photo',
-    startingPriceUsd: 44,
-    popularPriceUsd: 54,
+    startingPriceUsd: 54,
+    popularPriceUsd: 64,
     previewImage: '/mockups/custom-pet-memorial-1.webp',
     mockupGallery: [
       '/mockups/custom-pet-memorial-1.webp',
@@ -1406,8 +1412,8 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
         label: '8" x 8" Square Hand-Chiseled Stone Slate + Display Feet',
         dimensions: '8 x 8 in (20.3 x 20.3 cm)',
         subtitle: 'Raw hand-fractured natural stone slate with display feet · Ideal for kitchen counters & shelves',
-        priceUsd: 44,
-        compareAtUsd: 65,
+        priceUsd: 49,
+        compareAtUsd: 69,
       },
       {
         id: 'homeslate-7x11',
@@ -1426,7 +1432,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     shortTitle: 'First Home & Coordinates Slate',
     subtitle: 'Custom Photo or Homestead Illustration & Exact GPS Coordinates on Raw Hand-Chiseled Natural Stone Slate',
     badge: '#1 Housewarming & Realtor Gift',
-    startingPriceUsd: 44,
+    startingPriceUsd: 49,
     popularPriceUsd: 54,
     previewImage: '/mockups/custom-coordinates-print-1.webp',
     mockupGallery: [
@@ -1490,6 +1496,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     categoryLabel: 'Storybook Nursery Framed Art',
     mode: 'birth_stat',
     supportsPhotoUpload: true,
+    supportsDigitalDownload: true,
     photoUploadLabel: 'Upload Baby’s Hospital Portrait (Optional)',
     photoUploadHint: 'Upload a newborn photo to frame inside our gilded watercolor wreath, or keep the sleeping moon illustration.',
     supportsAudioUpload: false,
@@ -1630,6 +1637,7 @@ const RAW_EVERMARK_CATALOG: EvermarkProduct[] = [
     mode: 'marathon_route',
     supportsPhotoUpload: false,
     supportsAudioUpload: false,
+    supportsDigitalDownload: true,
     supportsGpsLookup: true,
     supportsFrameFinish: false,
     frameFinishHeading: '02. Natural Carved Hardwood Stand',

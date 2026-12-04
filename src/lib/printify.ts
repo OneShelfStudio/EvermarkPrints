@@ -69,6 +69,7 @@ export async function processCompletedEvermarkOrder(
 ) {
   const meta = session.metadata || {}
   const isCustomizeLater = meta.customizeLater === 'yes'
+  const isDigitalDownload = meta.isDigitalDownload === 'yes'
   const shopId = process.env.PRINTIFY_SHOP_ID || '29416532'
   const printifyToken = process.env.PRINTIFY_API_TOKEN
   const sanityProjectId = resolveSanityProjectId()
@@ -154,7 +155,9 @@ export async function processCompletedEvermarkOrder(
 
   const addr = resolvedAddress
   const shouldSubmitToPrintify =
-    !existingPrintifyOrderId && (!isCustomizeLater || Boolean(options?.forcePrintifySubmit))
+    !isDigitalDownload &&
+    !existingPrintifyOrderId &&
+    (!isCustomizeLater || Boolean(options?.forcePrintifySubmit))
   if (shouldSubmitToPrintify && printifyToken && addr?.line1 && addr?.city && addr?.postal_code) {
     try {
       const fullName = (resolvedName || 'Evermark Collector').trim()
@@ -325,6 +328,7 @@ export async function processCompletedEvermarkOrder(
                   coordsText: meta.coordsText || '',
                   giftNote: meta.giftNote || '',
                   customizeLater: options?.forcePrintifySubmit ? false : isCustomizeLater,
+                  isDigitalDownload,
                   proofApproved: Boolean(options?.forcePrintifySubmit),
                   masterRenderUrl,
                   printifyShopId: shopId,
@@ -358,6 +362,7 @@ export async function processCompletedEvermarkOrder(
       printifyOrderId,
       masterRenderUrl,
       customizeLater: isCustomizeLater,
+      isDigitalDownload,
     })
   } catch (err) {
     console.error('[Evermark Email Dispatch Error]:', err)

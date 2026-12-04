@@ -23,6 +23,8 @@ interface SavedCustomPrint {
   giftNote?: string
   customPeaks?: string
   previewDataUrl?: string
+  isDigitalDownload?: boolean
+  masterRenderUrl?: string
 }
 
 function SuccessContent() {
@@ -189,17 +191,47 @@ function SuccessContent() {
     <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 md:py-20 space-y-10">
       <div className="bg-[#FCFBF8] border border-[#D5CCBC] p-8 sm:p-12 shadow-sm space-y-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#1B3027] text-[#F7F4ED] text-[11px] font-mono-tech uppercase tracking-[0.16em]">
-          <span>COMMISSION CONFIRMED · US STUDIO PRODUCTION QUEUED</span>
+          <span>
+            {savedDesign?.isDigitalDownload
+              ? 'INSTANT DIGITAL EDITION · READY FOR DOWNLOAD'
+              : 'COMMISSION CONFIRMED · US STUDIO PRODUCTION QUEUED'}
+          </span>
         </div>
 
         <div className="space-y-3">
           <h1 className="text-3xl sm:text-5xl font-editorial font-semibold text-[#261A13]">
-            Thank You for Your Commission.
+            {savedDesign?.isDigitalDownload
+              ? 'Your Print File Is Ready.'
+              : 'Thank You for Your Commission.'}
           </h1>
           <p className="text-sm sm:text-base text-[#4A3B31] leading-relaxed">
-            Your custom keepsake order has been verified via Stripe and queued for production in our US studio (handcrafted in 2 to 4 business days). We will email your live USPS/UPS tracking link as soon as your package is dispatched (3 to 5 business days transit).
+            {savedDesign?.isDigitalDownload
+              ? 'Your high-resolution custom artwork has been unlocked. Download it below to print at home, Walgreens, Staples, or any local frame shop.'
+              : 'Your custom keepsake order has been verified via Stripe and queued for production in our US studio (handcrafted in 2 to 4 business days). We will email your live USPS/UPS tracking link as soon as your package is dispatched (3 to 5 business days transit).'}
           </p>
         </div>
+
+        {savedDesign?.isDigitalDownload && (savedDesign.masterRenderUrl || highResSvgUrl) && (
+          <div className="p-5 bg-[#F2F8F4] border-2 border-[#1B3027] flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <span className="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#1B3027] font-bold block">
+                Instant High-Resolution Print Download
+              </span>
+              <p className="text-xs text-[#4A3B31]">
+                Save your watermark-free artwork file now. We have also emailed a backup link to your inbox.
+              </p>
+            </div>
+            <a
+              href={savedDesign.masterRenderUrl || highResSvgUrl}
+              download={`evermark-${savedDesign.productSlug || 'custom-print'}.png`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 bg-[#1B3027] hover:bg-[#264437] text-[#F7F4ED] text-xs font-mono-tech uppercase tracking-wider font-semibold transition shadow-sm"
+            >
+              ⬇ Download High-Res Artwork →
+            </a>
+          </div>
+        )}
 
         {sessionId && (
           <p className="text-xs text-[#7A6F63] font-mono-tech">

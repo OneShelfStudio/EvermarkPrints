@@ -337,6 +337,7 @@ export default function LivePrintCustomizer({
   const [viewMode, setViewMode] = useState<'room' | 'studio'>('room')
   const [activeMockupUrl, setActiveMockupUrl] = useState<string | null>(null)
   const [selectedVariantId, setSelectedVariantId] = useState<string>(defaultVariant.id)
+  const [isDigitalOnly, setIsDigitalOnly] = useState<boolean>(false)
 
   // Guided Dropdown, Structured Date Picker & Coordinate Toggle State
   const [selMonth, setSelMonth] = useState<string>('October')
@@ -720,11 +721,12 @@ export default function LivePrintCustomizer({
     return sum + (found ? found.priceUsd : 0)
   }, 0)
 
-  const totalUsd =
-    activeVariant.priceUsd +
-    (includeSecondCopyDiscount ? secondCopyPriceUsd : 0) +
-    (includePriorityStudioProof ? 9 : 0) +
-    addOnsTotalUsd
+  const totalUsd = isDigitalOnly
+    ? 19
+    : activeVariant.priceUsd +
+      (includeSecondCopyDiscount ? secondCopyPriceUsd : 0) +
+      (includePriorityStudioProof ? 9 : 0) +
+      addOnsTotalUsd
 
   function toggleCompanionAddOn(addOnId: string) {
     setSelectedAddOnIds((prev) =>
@@ -2041,8 +2043,11 @@ export default function LivePrintCustomizer({
             coordsText,
             colorwayId,
             frameFinishId,
-            formatLabel: `${product.physicalMedium} · ${activeVariant.label}`,
-            giftNote: isGiftOrder ? giftNote : '',
+            formatLabel: isDigitalOnly
+              ? 'Instant High-Resolution Digital Print (300 DPI)'
+              : `${product.physicalMedium} · ${activeVariant.label}`,
+            isDigitalDownload: isDigitalOnly,
+            giftNote: isGiftOrder && !isDigitalOnly ? giftNote : '',
             customPeaks: serializedPeaks,
             customAudioUrl: uploadedAudioUrl || '',
             customPhotoUrl: uploadedPhotoUrl || '',
@@ -2083,14 +2088,23 @@ export default function LivePrintCustomizer({
       const existingBag = loadStoredBag()
       const allCheckoutItems = [...existingBag, ...currentItems]
 
-      const lineItems = allCheckoutItems.map((item) => ({
-        name: `${item.shortTitle} · ${item.variantLabel}`,
-        description: `${customizeLaterMode ? '[CUSTOMIZE LATER — HOLD FOR PROOF] ' : ''}${item.colorwayLabel}${
-          item.frameFinishLabel ? ` | ${item.frameFinishLabel}` : ''
-        } | "${item.headline}" (${item.locationText} · ${item.dateText})`,
-        amountCents: item.priceUsd * 100,
-        quantity: item.quantity,
-      }))
+      const lineItems = isDigitalOnly
+        ? [
+            {
+              name: `${product.shortTitle} · Instant High-Resolution Digital Print (300 DPI)`,
+              description: `${colorway.shortLabel} | "${headline}" (${locationText} · ${dateText})`,
+              amountCents: 1900,
+              quantity: 1,
+            },
+          ]
+        : allCheckoutItems.map((item) => ({
+            name: `${item.shortTitle} · ${item.variantLabel}`,
+            description: `${customizeLaterMode ? '[CUSTOMIZE LATER — HOLD FOR PROOF] ' : ''}${item.colorwayLabel}${
+              item.frameFinishLabel ? ` | ${item.frameFinishLabel}` : ''
+            } | "${item.headline}" (${item.locationText} · ${item.dateText})`,
+            amountCents: item.priceUsd * 100,
+            quantity: item.quantity,
+          }))
 
       const returnUrl = `${origin}/success?product=${encodeURIComponent(
         product.slug
@@ -2123,7 +2137,7 @@ export default function LivePrintCustomizer({
         body: JSON.stringify({
           projectId: `evermark_${product.sku}`,
           returnUrl,
-          collectUsShipping: true,
+          collectUsShipping: !isDigitalOnly,
           promoCode: appliedPromoCode || 'WELCOME15',
           lineItems,
           metadata: {
@@ -2133,7 +2147,8 @@ export default function LivePrintCustomizer({
             printifyProductId: product.printifyProductId,
             printifyBlueprintId: String(product.printifyBlueprintId),
             printifyVariantId: String(resolvedPrintifyVariantId),
-            formatId: activeVariant.id,
+            formatId: isDigitalOnly ? 'digital-download' : activeVariant.id,
+            isDigitalDownload: isDigitalOnly ? 'yes' : 'no',
             colorwayId,
             frameFinishId: product.supportsFrameFinish ? frameFinish.id : 'standard',
             headline: headline.slice(0, 120),
@@ -4297,12 +4312,15 @@ export default function LivePrintCustomizer({
 
             <div className="space-y-2.5">
               {product.variants.map((variant) => {
-                const isSelected = variant.id === activeVariant.id
+                const isSelected = !isDigitalOnly && variant.id === activeVariant.id
                 return (
                   <button
                     key={variant.id}
                     type="button"
-                    onClick={() => setSelectedVariantId(variant.id)}
+                    onClick={() => {
+                      setIsDigitalOnly(false)
+                      setSelectedVariantId(variant.id)
+                    }}
                     className={`w-full text-left p-3.5 border transition flex items-start justify-between gap-3 ${
                       isSelected
                         ? 'bg-[#F3E9DA] border-[#1B3027] ring-1 ring-[#1B3027]'
@@ -4336,67 +4354,105 @@ export default function LivePrintCustomizer({
                   </button>
                 )
               })}
+
+              {product.supportsDigitalDownload && (
+                <button
+                  type="button"
+                  onClick={() => setIsDigitalOnly(true)}
+                  className={`w-full text-left p-3.5 border transition flex items-start justify-between gap-3 ${
+                    isDigitalOnly
+                      ? 'bg-[#F2F8F4] border-[#1B3027] ring-1 ring-[#1B3027]'
+                      : 'bg-[#FDFBF7] border-[#D8C9B6] hover:border-[#1B3027]'
+                  }`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-xs sm:text-sm text-[#1B3027]">
+                        Instant Digital Print File (300 DPI · No Shipping)
+                      </span>
+                      <span className="px-2 py-0.5 bg-[#9E472A] text-[#F7F4ED] text-[10px] font-mono-tech uppercase tracking-wider">
+                        Instant Download
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#5C4D42]">
+                      Download immediately after checkout · Print at home, Walgreens, Staples, or any local frame shop
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-base sm:text-lg font-semibold text-[#1B3027] block">
+                      $19
+                    </span>
+                    <span className="text-xs text-[#8C7A6B] line-through block">
+                      $35
+                    </span>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Optional 2nd Identical Copy Privilege (25% Off) */}
-          <div className="p-3.5 bg-[#F6EFE4] border border-[#CBB89F]">
-            <label className="flex items-start justify-between gap-3 cursor-pointer">
-              <div className="flex items-start gap-2.5">
-                <input
-                  type="checkbox"
-                  checked={includeSecondCopyDiscount}
-                  onChange={(e) => setIncludeSecondCopyDiscount(e.target.checked)}
-                  className="mt-1 h-4 w-4 accent-[#1B3027] cursor-pointer"
-                />
-                <div className="text-xs">
-                  <span className="font-semibold text-[#261A13] block">
-                    + Add 2nd Identical Copy for Family / Grandparents (25% Off)
-                  </span>
-                  <span className="text-[11px] text-[#5C4D42]">
-                    Strike a second matching {product.shortTitle} in the same shipment with free combined US delivery.
-                  </span>
-                </div>
+          {/* Optional 2nd Identical Copy Privilege & Gift Note (Physical Orders Only) */}
+          {!isDigitalOnly && (
+            <>
+              <div className="p-3.5 bg-[#F6EFE4] border border-[#CBB89F]">
+                <label className="flex items-start justify-between gap-3 cursor-pointer">
+                  <div className="flex items-start gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={includeSecondCopyDiscount}
+                      onChange={(e) => setIncludeSecondCopyDiscount(e.target.checked)}
+                      className="mt-1 h-4 w-4 accent-[#1B3027] cursor-pointer"
+                    />
+                    <div className="text-xs">
+                      <span className="font-semibold text-[#261A13] block">
+                        + Add 2nd Identical Copy for Family / Grandparents (25% Off)
+                      </span>
+                      <span className="text-[11px] text-[#5C4D42]">
+                        Strike a second matching {product.shortTitle} in the same shipment with free combined US delivery.
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-semibold text-[#1B3027] block">
+                      +${secondCopyPriceUsd}
+                    </span>
+                    <span className="text-[10px] text-[#8C7A6B] line-through block">
+                      ${activeVariant.priceUsd}
+                    </span>
+                  </div>
+                </label>
               </div>
-              <div className="text-right shrink-0">
-                <span className="text-xs font-semibold text-[#1B3027] block">
-                  +${secondCopyPriceUsd}
-                </span>
-                <span className="text-[10px] text-[#8C7A6B] line-through block">
-                  ${activeVariant.priceUsd}
-                </span>
+
+              {/* Gift Order & Complimentary Gift Note Option */}
+              <div className="p-3.5 bg-[#FDFBF7] border border-[#D8C9B6] space-y-2.5">
+                <label className="flex items-center justify-between gap-3 cursor-pointer text-xs">
+                  <span className="flex items-center gap-2.5 font-medium text-[#261A13]">
+                    <input
+                      type="checkbox"
+                      checked={isGiftOrder}
+                      onChange={(e) => setIsGiftOrder(e.target.checked)}
+                      className="h-4 w-4 accent-[#1B3027] cursor-pointer"
+                    />
+                    This Commission is a Gift (Add Complimentary Gift Note)
+                  </span>
+                  <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#9E472A]">
+                    No Prices on Packing Slip
+                  </span>
+                </label>
+
+                {isGiftOrder && (
+                  <textarea
+                    rows={2}
+                    value={giftNote}
+                    onChange={(e) => setGiftNote(e.target.value)}
+                    maxLength={220}
+                    placeholder="Write your personal gift message here (included on your printable gift presentation card & order dossier)..."
+                    className="w-full border border-[#CBB89F] bg-[#F6EFE4] px-3 py-2 text-xs text-[#261A13] focus:border-[#1B3027] focus:outline-none"
+                  />
+                )}
               </div>
-            </label>
-          </div>
-
-          {/* Gift Order & Complimentary Gift Note Option */}
-          <div className="p-3.5 bg-[#FDFBF7] border border-[#D8C9B6] space-y-2.5">
-            <label className="flex items-center justify-between gap-3 cursor-pointer text-xs">
-              <span className="flex items-center gap-2.5 font-medium text-[#261A13]">
-                <input
-                  type="checkbox"
-                  checked={isGiftOrder}
-                  onChange={(e) => setIsGiftOrder(e.target.checked)}
-                  className="h-4 w-4 accent-[#1B3027] cursor-pointer"
-                />
-                This Commission is a Gift (Add Complimentary Gift Note)
-              </span>
-              <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#9E472A]">
-                No Prices on Packing Slip
-              </span>
-            </label>
-
-            {isGiftOrder && (
-              <textarea
-                rows={2}
-                value={giftNote}
-                onChange={(e) => setGiftNote(e.target.value)}
-                maxLength={220}
-                placeholder="Write your personal gift message here (included on your printable gift presentation card & order dossier)..."
-                className="w-full border border-[#CBB89F] bg-[#F6EFE4] px-3 py-2 text-xs text-[#261A13] focus:border-[#1B3027] focus:outline-none"
-              />
-            )}
-          </div>
+            </>
+          )}
 
           {bagAddedToast && (
             <div className="p-3.5 bg-emerald-950/90 border border-emerald-700 text-xs text-[#F7F4ED] leading-relaxed">
@@ -4410,44 +4466,63 @@ export default function LivePrintCustomizer({
             </div>
           )}
 
-          {/* Live Dynamic US Delivery Date Estimator + Instant Printable Gift Card Rescue */}
-          <div className="p-3.5 bg-[#EDF4EF] border border-[#1B3027]/30 space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[#1B3027]">
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
-                <span>
-                  <strong>Order today:</strong> Estimated US delivery{' '}
-                  <strong className="underline decoration-[#9E472A] underline-offset-2">
-                    {(() => {
-                      const addBusinessDays = (start: Date, days: number) => {
-                        const d = new Date(start)
-                        let added = 0
-                        while (added < days) {
-                          d.setDate(d.getDate() + 1)
-                          const dow = d.getDay()
-                          if (dow !== 0 && dow !== 6) added++
-                        }
-                        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                      }
-                      const now = new Date()
-                      return `${addBusinessDays(now, 5)} to ${addBusinessDays(now, 8)}`
-                    })()}
-                  </strong>
-                  <span className="text-[10px] text-[#264437] font-normal block sm:inline sm:ml-1">
-                    (Handcrafted in 2–4 days + 3–5 days tracked delivery)
+          {/* Live Dynamic US Delivery Date Estimator or Instant Digital Delivery */}
+          {isDigitalOnly ? (
+            <div className="p-3.5 bg-[#EDF4EF] border border-[#1B3027]/30 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#1B3027]">
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                  <span>
+                    <strong>Instant Digital Delivery:</strong> Ready immediately after checkout
                   </span>
+                </div>
+                <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold shrink-0">
+                  NO SHIPPING FEES
                 </span>
               </div>
-              <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold shrink-0">
-                FREE TRACKED US SHIPPING
-              </span>
+              <p className="text-[11px] text-[#264437] border-t border-[#1B3027]/15 pt-1.5 leading-snug">
+                ⚡ Download your high-resolution watermark-free file right on the confirmation screen &amp; via email.
+              </p>
             </div>
-            <p className="text-[11px] text-[#264437] border-t border-[#1B3027]/15 pt-1.5 leading-snug">
-              🎁 <strong>Gifting within 48 hours?</strong> Every order includes an{' '}
-              <strong>Instant Printable Gift Presentation Card &amp; Preview Certificate</strong>{' '}
-              immediately after checkout so you have something meaningful to hand them tonight while your physical heirloom ships.
-            </p>
-          </div>
+          ) : (
+            <div className="p-3.5 bg-[#EDF4EF] border border-[#1B3027]/30 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#1B3027]">
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                  <span>
+                    <strong>Order today:</strong> Estimated US delivery{' '}
+                    <strong className="underline decoration-[#9E472A] underline-offset-2">
+                      {(() => {
+                        const addBusinessDays = (start: Date, days: number) => {
+                          const d = new Date(start)
+                          let added = 0
+                          while (added < days) {
+                            d.setDate(d.getDate() + 1)
+                            const dow = d.getDay()
+                            if (dow !== 0 && dow !== 6) added++
+                          }
+                          return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                        }
+                        const now = new Date()
+                        return `${addBusinessDays(now, 5)} to ${addBusinessDays(now, 8)}`
+                      })()}
+                    </strong>
+                    <span className="text-[10px] text-[#264437] font-normal block sm:inline sm:ml-1">
+                      (Handcrafted in 2–4 days + 3–5 days tracked delivery)
+                    </span>
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold shrink-0">
+                  FREE TRACKED US SHIPPING
+                </span>
+              </div>
+              <p className="text-[11px] text-[#264437] border-t border-[#1B3027]/15 pt-1.5 leading-snug">
+                🎁 <strong>Gifting within 48 hours?</strong> Every order includes an{' '}
+                <strong>Instant Printable Gift Presentation Card &amp; Preview Certificate</strong>{' '}
+                immediately after checkout so you have something meaningful to hand them tonight while your physical heirloom ships.
+              </p>
+            </div>
+          )}
 
           {/* 1-Click Collector Privilege Promo Code Banner + Primary Checkout */}
           <div className="space-y-2.5 pt-1">
@@ -4483,13 +4558,31 @@ export default function LivePrintCustomizer({
               </button>
             </div>
 
-            {/* Guaranteed Q4 Holiday Delivery Reassurance Badge */}
-            <div className="flex items-center justify-center gap-2 py-2 px-3 bg-[#FBF8F3] border border-[#D8AE64]/60 text-[#1B3027] text-[11px] font-mono-tech">
-              <span className="text-[#9E472A]">🎄</span>
-              <span className="font-semibold uppercase tracking-wider">
-                Guaranteed US Holiday &amp; Christmas Delivery
-              </span>
-              <span className="text-[#5C4D42]">· Shipped in 3–5 Days with Tracking</span>
+            {/* 3-Pillar Buyer Protection & Trust Bar */}
+            <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-[#FBF8F3] border border-[#D8C9B6] text-center">
+              <div className="space-y-0.5">
+                <span className="text-xs block">🔒</span>
+                <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold block">
+                  Stripe Encrypted
+                </span>
+                <span className="text-[9px] text-[#5C4D42] block">Apple Pay &amp; Cards</span>
+              </div>
+              <div className="space-y-0.5 border-x border-[#E5D9C5] px-1">
+                <span className="text-xs block">{isDigitalOnly ? '⚡' : '🏛️'}</span>
+                <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold block">
+                  {isDigitalOnly ? 'Instant File' : 'US Studio Crafted'}
+                </span>
+                <span className="text-[9px] text-[#5C4D42] block">
+                  {isDigitalOnly ? 'Ready in Seconds' : '2–4 Day Turnaround'}
+                </span>
+              </div>
+              <div className="space-y-0.5">
+                <span className="text-xs block">🛡️</span>
+                <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold block">
+                  100% Guarantee
+                </span>
+                <span className="text-[9px] text-[#5C4D42] block">Free Reprint Promise</span>
+              </div>
             </div>
 
             <button
@@ -4501,6 +4594,10 @@ export default function LivePrintCustomizer({
               <span>
                 {isCheckingOut
                   ? 'Preparing Archival Commission...'
+                  : isDigitalOnly
+                  ? appliedPromoCode
+                    ? `Download Instant Print File · $${Math.round(totalUsd * 0.85)} (15% Off)`
+                    : `Download Instant Print File · $${totalUsd}`
                   : appliedPromoCode
                   ? `Commission Custom Keepsake · $${Math.round(totalUsd * 0.85)} (15% Off)`
                   : `Commission Custom Keepsake · $${totalUsd}`}
