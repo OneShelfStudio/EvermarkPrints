@@ -93,6 +93,8 @@ export async function GET() {
       <g:custom_label_0>${escapeXml(product.physicalMedium)}</g:custom_label_0>
       <g:custom_label_1>${escapeXml(product.categoryLabel)}</g:custom_label_1>
       <g:custom_label_2>${isHeroTop4 ? 'hero_top_4' : 'catalog_standard'}</g:custom_label_2>
+      <g:material>${escapeXml(product.physicalMedium)}</g:material>
+      <g:size>${escapeXml(variant.dimensions.split('·')[0].trim())}</g:size>
       <g:promotion_id>welcome15_evermark_2026</g:promotion_id>
       ${highlightsXml}
       <g:shipping>
