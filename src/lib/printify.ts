@@ -135,6 +135,7 @@ export async function processCompletedEvermarkOrder(
       : defaultRenderUrl
 
   let printifyOrderId: string | null = existingPrintifyOrderId
+  let printifyCostUsd: number | null = isDigitalDownload ? 0 : null
 
   // 1. Submit fulfillment order to Printify Shop 29416532 when API token and shipping address exist
   let resolvedAddress = session.shipping_details?.address || session.customer_details?.address
@@ -282,6 +283,30 @@ export async function processCompletedEvermarkOrder(
       if (pRes.ok) {
         const pData = await pRes.json()
         printifyOrderId = pData?.id || null
+        let totalCents =
+          Number(pData?.total_price || 0) +
+          Number(pData?.total_shipping || 0) +
+          Number(pData?.total_tax || 0)
+        if (printifyOrderId && totalCents === 0) {
+          try {
+            const detailRes = await fetch(
+              `${PRINTIFY_BASE_URL}/shops/${shopId}/orders/${printifyOrderId}.json`,
+              { headers: { Authorization: `Bearer ${printifyToken}` } }
+            )
+            if (detailRes.ok) {
+              const dData = await detailRes.json()
+              totalCents =
+                Number(dData?.total_price || 0) +
+                Number(dData?.total_shipping || 0) +
+                Number(dData?.total_tax || 0)
+            }
+          } catch {
+            // Non-blocking
+          }
+        }
+        if (totalCents > 0) {
+          printifyCostUsd = Number((totalCents / 100).toFixed(2))
+        }
       } else {
         const errTxt = await pRes.text()
         console.error('[Evermark Printify Order Submit Error]:', pRes.status, errTxt)
@@ -360,6 +385,7 @@ export async function processCompletedEvermarkOrder(
       giftNote: meta.giftNote || '',
       shippingAddress: addr || null,
       printifyOrderId,
+      printifyCostUsd,
       masterRenderUrl,
       customizeLater: isCustomizeLater,
       isDigitalDownload,

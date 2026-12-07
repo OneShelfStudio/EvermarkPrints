@@ -26,6 +26,7 @@ interface OrderNotificationData {
     country?: string | null
   } | null
   printifyOrderId?: string | null
+  printifyCostUsd?: number | null
   masterRenderUrl: string
   customizeLater?: boolean
   isDigitalDownload?: boolean
@@ -44,20 +45,39 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
       }`.trim()
     : 'Standard US Delivery'
 
+  const stripeFeeUsd = data.amountUsd > 0 ? Number((data.amountUsd * 0.029 + 0.3).toFixed(2)) : 0
+  const hasPrintifyCost = typeof data.printifyCostUsd === 'number'
+  const printifySpendUsd = hasPrintifyCost ? Number(data.printifyCostUsd) : 0
+  const totalSpendingUsd = Number((printifySpendUsd + stripeFeeUsd).toFixed(2))
+  const netProfitUsd = Number((data.amountUsd - totalSpendingUsd).toFixed(2))
+  const profitLabel = hasPrintifyCost || data.isDigitalDownload
+    ? `${netProfitUsd >= 0 ? '+' : '-'}$${Math.abs(netProfitUsd).toFixed(2)}`
+    : 'Pending Printify Quote'
+
   const ownerHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FCFBF8; border: 1px solid #DDD5C7; padding: 32px; color: #261A13;">
       <div style="border-bottom: 2px solid #1B3027; padding-bottom: 16px; margin-bottom: 24px;">
-        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">NEW BESPOKE ORDER CONFIRMED</span>
-        <h1 style="font-size: 26px; margin: 6px 0 0; color: #1B3027;">Evermark Prints Order Alert</h1>
+        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">NEW EVERMARK SALE · PRINTIFY AUTO-FULFILLMENT</span>
+        <h1 style="font-size: 26px; margin: 6px 0 0; color: #1B3027;">Order Placed (${profitLabel} Net Profit)</h1>
+      </div>
+
+      <div style="background: #EDF4EF; border: 2px solid #1B3027; padding: 18px 20px; margin-bottom: 20px;">
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Total Customer Spent:</strong> $${data.amountUsd.toFixed(2)} USD</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Total We Are Spending:</strong> ${
+          hasPrintifyCost || data.isDigitalDownload
+            ? `$${totalSpendingUsd.toFixed(2)} USD <span style="color:#5C4D42;font-size:12px;">(Printify: $${printifySpendUsd.toFixed(2)} + Stripe Fee: ~$${stripeFeeUsd.toFixed(2)})</span>`
+            : `~$${stripeFeeUsd.toFixed(2)} Stripe Fee (Printify cost pending)`
+        }</p>
+        <p style="margin: 0; font-size: 16px; color: #1B3027;"><strong>Total Net Profit:</strong> ${profitLabel} USD</p>
       </div>
 
       <div style="background: #F3EFE6; border: 1px solid #DDD5C7; padding: 20px; margin-bottom: 24px;">
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Order ID:</strong> ${data.orderId}</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Stripe Order #:</strong> ${data.orderId}</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Printify Order #:</strong> ${data.printifyOrderId || (data.isDigitalDownload ? 'N/A (Instant Digital Download)' : 'Pending / Hold')}</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Item Ordered:</strong> ${data.productTitle} — ${data.formatLabel}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Customer:</strong> ${data.customerName} (${data.customerEmail})</p>
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Total Paid:</strong> $${data.amountUsd.toFixed(2)} USD</p>
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Edition:</strong> ${data.productTitle} - ${data.formatLabel}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Ship To:</strong> ${addrStr}</p>
-        <p style="margin: 0; font-size: 14px; color: ${data.customizeLater ? '#9E472A' : '#1B3027'};"><strong>Mode:</strong> ${data.customizeLater ? 'HOLD FOR CUSTOMER PERSONALIZATION (Customize Later Selected)' : 'Immediate Studio Production'}</p>
+        <p style="margin: 0; font-size: 14px; color: ${data.customizeLater ? '#9E472A' : '#1B3027'};"><strong>Mode:</strong> ${data.isDigitalDownload ? 'Instant Digital Download ($0 Fulfillment Cost)' : data.customizeLater ? 'HOLD FOR CUSTOMER PERSONALIZATION (Customize Later Selected)' : 'Immediate Studio Production'}</p>
       </div>
 
       <div style="margin-bottom: 24px;">
@@ -163,7 +183,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
       body: JSON.stringify({
         from: fromEmail,
         to: [ownerEmail],
-        subject: `[New Evermark Order] $${data.amountUsd.toFixed(2)} - ${data.productTitle} (${data.customerName || 'Customer'})`,
+        subject: `[Evermark Sale ${profitLabel} Profit] $${data.amountUsd.toFixed(2)} - ${data.productTitle} (${data.printifyOrderId ? `Printify #${data.printifyOrderId}` : 'Digital'})`,
         html: ownerHtml,
       }),
     })
