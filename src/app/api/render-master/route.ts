@@ -260,9 +260,9 @@ export async function GET(req: Request) {
           1
         )}" text-anchor="middle" fill="${
           colorway.accentHex
-        }" font-family="Georgia, serif" font-weight="bold" font-size="21">${escapeXml(
-          flowerPart.slice(0, 22)
-        )}</text>
+        }" font-family="Georgia, serif" font-weight="bold" font-size="${
+          flowerPart.length > 20 ? 17 : 21
+        }">${escapeXml(flowerPart)}</text>
       `)
     })
 

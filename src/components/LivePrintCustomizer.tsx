@@ -467,6 +467,28 @@ export default function LivePrintCustomizer({
 
   const [isCheckingOut, setIsCheckingOut] = useState<boolean>(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const flowerPlatesRef = useRef<Record<string, HTMLImageElement>>({})
+  const [flowerPlatesTick, setFlowerPlatesTick] = useState<number>(0)
+
+  // Preload all 12 transparent botanical birth-month flower stems for Family Bouquet
+  useEffect(() => {
+    if (product.mode !== 'family_botanical') return
+    let active = true
+    MONTH_NAMES.forEach((month) => {
+      const key = month.toLowerCase()
+      if (flowerPlatesRef.current[key]) return
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => {
+        flowerPlatesRef.current[key] = img
+        if (active) setFlowerPlatesTick((t) => t + 1)
+      }
+      img.src = `/art-plates/flowers/${key}.webp`
+    })
+    return () => {
+      active = false
+    }
+  }, [product.mode])
 
   // Load painterly base artwork plate whenever product.artworkPlate changes
   useEffect(() => {
@@ -845,6 +867,119 @@ export default function LivePrintCustomizer({
       ctx.arc(cx, cy - 10, 218, 0, Math.PI * 2)
       ctx.stroke()
       ctx.globalAlpha = 1
+    } else if (product.mode === 'family_botanical') {
+      const activeMembers = familyMembers.filter((m) => m.name.trim().length > 0).slice(0, 6)
+      const list = activeMembers.length > 0 ? activeMembers : [{ id: 1, name: 'Family', month: 'June' }]
+      const loadedCount = list.filter((m) => flowerPlatesRef.current[(m.month || 'June').toLowerCase()]).length
+
+      if (loadedCount === 0 && basePlateEl) {
+        ctx.drawImage(basePlateEl, 0, 0, W, H)
+      } else {
+        // 1. Soft Watercolor Botanical Greenery Backdrop (Eucalyptus & Fern Sprays)
+        ctx.save()
+        const knotX = cx
+        const knotY = 628
+        const leafAngles = [-52, -34, -18, 18, 34, 52]
+        leafAngles.forEach((deg, li) => {
+          ctx.save()
+          ctx.translate(knotX, knotY)
+          ctx.rotate((deg * Math.PI) / 180)
+          ctx.strokeStyle = li % 2 === 0 ? 'rgba(98, 126, 92, 0.45)' : 'rgba(122, 148, 114, 0.42)'
+          ctx.lineWidth = 2.2
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.quadraticCurveTo(li % 2 === 0 ? -18 : 18, -220, 0, -455)
+          ctx.stroke()
+
+          // Botanical leaves along each greenery sprig
+          for (let s = 1; s <= 6; s++) {
+            const ly = -125 - s * 52
+            const lw = 16 - s * 1.1
+            const lh = 34 - s * 2.2
+            ctx.fillStyle = li % 2 === 0 ? 'rgba(116, 145, 108, 0.30)' : 'rgba(140, 165, 128, 0.28)'
+            ctx.beginPath()
+            ctx.ellipse(-18, ly, lw, lh, -0.55, 0, Math.PI * 2)
+            ctx.fill()
+            ctx.beginPath()
+            ctx.ellipse(18, ly - 14, lw, lh, 0.55, 0, Math.PI * 2)
+            ctx.fill()
+          }
+          ctx.restore()
+        })
+
+        // 2. Fan Out Each Family Member's Exact Birth-Month Flower Stem
+        const count = list.length
+        const maxSpread = count <= 2 ? 20 : count <= 4 ? 38 : 48
+        const stemH = count <= 2 ? 495 : count <= 4 ? 465 : 435
+
+        // Draw outer stems first so center flowers layer naturally in front
+        const ordered = list
+          .map((m, idx) => ({
+            m,
+            idx,
+            distFromCenter: Math.abs(idx - (count - 1) / 2),
+          }))
+          .sort((a, b) => b.distFromCenter - a.distFromCenter)
+
+        ordered.forEach(({ m, idx, distFromCenter }) => {
+          const key = (m.month || 'June').toLowerCase()
+          const stemImg = flowerPlatesRef.current[key]
+          if (!stemImg) return
+          const angleDeg =
+            count === 1 ? 0 : -maxSpread / 2 + (idx * maxSpread) / (count - 1)
+          const rad = (angleDeg * Math.PI) / 180
+          const scale = (stemH / (stemImg.naturalHeight || 400)) * (1 - distFromCenter * 0.03)
+          const drawW = (stemImg.naturalWidth || 220) * scale
+          const drawH = (stemImg.naturalHeight || 400) * scale
+
+          ctx.save()
+          ctx.translate(knotX, knotY + 12)
+          ctx.rotate(rad)
+          ctx.drawImage(stemImg, -drawW / 2, -drawH + 14, drawW, drawH)
+          ctx.restore()
+        })
+
+        // 3. Hand-Tied Linen Ribbon Bow at Bouquet Knot
+        ctx.save()
+        ctx.translate(knotX, knotY - 8)
+        ctx.fillStyle = isDarkPaper ? '#D8C9B6' : '#EFE4D2'
+        ctx.strokeStyle = colorway.accentHex
+        ctx.lineWidth = 1.4
+        ctx.globalAlpha = 0.94
+        // Left & right ribbon loops
+        ctx.beginPath()
+        ctx.ellipse(-28, -2, 26, 13, -0.25, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.ellipse(28, -2, 26, 13, 0.25, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.stroke()
+        // Ribbon tails
+        ctx.beginPath()
+        ctx.moveTo(-6, 4)
+        ctx.quadraticCurveTo(-24, 34, -36, 56)
+        ctx.lineTo(-20, 52)
+        ctx.quadraticCurveTo(-12, 28, -2, 6)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(6, 4)
+        ctx.quadraticCurveTo(24, 34, 36, 56)
+        ctx.lineTo(20, 52)
+        ctx.quadraticCurveTo(12, 28, 2, 6)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        // Center knot
+        ctx.beginPath()
+        ctx.roundRect(-11, -9, 22, 18, 5)
+        ctx.fill()
+        ctx.stroke()
+        ctx.restore()
+        ctx.restore()
+      }
     } else if (basePlateEl && product.mode !== 'soundwave') {
       if (isDarkPaper && product.mode === 'vinyl_lyric') {
         // Circular Vinyl Disc Clip on Dark Study / Midnight Palettes (Eliminates White Box Around Disc)
@@ -1010,7 +1145,7 @@ export default function LivePrintCustomizer({
         ctx.quadraticCurveTo((cx + fx) / 2, tagY - 12, fx, tagY)
         ctx.stroke()
 
-        const tagW = 132
+        const tagW = 142
         const tagH = 40
         ctx.fillStyle = isDarkPaper ? '#261D17' : '#FAF6F0'
         ctx.globalAlpha = 0.96
@@ -1026,11 +1161,11 @@ export default function LivePrintCustomizer({
         ctx.fillStyle = colorway.inkHex
         ctx.font = '600 13px Georgia, serif'
         ctx.textAlign = 'center'
-        ctx.fillText(labelTop, fx, tagY + 18)
+        ctx.fillText(labelTop, fx, tagY + 18, tagW - 12)
 
         ctx.fillStyle = colorway.accentHex
-        ctx.font = '600 8.5px Georgia, serif'
-        ctx.fillText(labelSub.slice(0, 22), fx, tagY + 32)
+        ctx.font = labelSub.length > 20 ? '600 7.5px Georgia, serif' : '600 8.5px Georgia, serif'
+        ctx.fillText(labelSub, fx, tagY + 32, tagW - 12)
       })
       ctx.restore()
     } else if (product.mode === 'vinyl_lyric' && !uploadedPhotoEl) {
@@ -1526,6 +1661,7 @@ export default function LivePrintCustomizer({
     product.supportsAudioUpload,
     basePlateEl,
     portraitBackdropEl,
+    flowerPlatesTick,
     familyMembers,
     activeMockupUrl,
     viewMode,
