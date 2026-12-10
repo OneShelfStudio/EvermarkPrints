@@ -89,7 +89,22 @@ export async function POST(req: Request) {
         }),
       }).catch(() => {})
 
-      // 3. Dispatch branded Evermark shipment notification email
+      // 3. Update Google Sheet row with tracking number if configured
+      const sheetsWebhookUrl = process.env.EVERMARK_SHEETS_WEBHOOK_URL
+      if (sheetsWebhookUrl && printifyOrderId) {
+        await fetch(sheetsWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update_tracking',
+            printifyOrderId: String(printifyOrderId),
+            status: eventType === 'order:shipment:delivered' ? 'Delivered' : 'Shipped',
+            trackingNumber: String(trackingNumber),
+          }),
+        }).catch(() => {})
+      }
+
+      // 4. Dispatch branded Evermark shipment notification email
       const customerEmail = matchedDoc?.customerEmail || data?.address_to?.email || undefined
       if (customerEmail) {
         await sendShipmentNotificationEmail({

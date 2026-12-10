@@ -394,6 +394,33 @@ export async function processCompletedEvermarkOrder(
     console.error('[Evermark Email Dispatch Error]:', err)
   }
 
+  // 4. Append order row to Evermark Prints - Orders Google Sheet (if webhook configured)
+  const sheetsWebhookUrl = process.env.EVERMARK_SHEETS_WEBHOOK_URL
+  if (sheetsWebhookUrl) {
+    try {
+      const amountUsd = session.amount_total ? session.amount_total / 100 : 0
+      const stripeFee = amountUsd > 0 ? Number((amountUsd * 0.029 + 0.3).toFixed(2)) : 0
+      await fetch(sheetsWebhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orderDate: new Date().toISOString().slice(0, 10),
+          stripeOrderId: session.id.slice(0, 16),
+          printifyOrderId: printifyOrderId || (isDigitalDownload ? 'DIGITAL' : ''),
+          customerName: session.customer_details?.name || 'Collector',
+          customerEmail: session.customer_details?.email || '',
+          item: `${product.shortTitle} (${meta.formatLabel || product.variants[0].label})`,
+          customerPaid: amountUsd,
+          stripeFee,
+          printifyCost: typeof printifyCostUsd === 'number' ? printifyCostUsd : 0,
+          status: isDigitalDownload ? 'Digital Delivered' : isCustomizeLater ? 'Hold for Proof' : 'In Production',
+        }),
+      })
+    } catch (err) {
+      console.error('[Evermark Google Sheet Sync Error]:', err)
+    }
+  }
+
   return {
     recorded: true,
     shopId,
