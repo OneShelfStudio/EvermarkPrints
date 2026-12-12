@@ -459,6 +459,18 @@ export default function RootLayout({
                   </a>{' '}
                   · 1321 Upland Dr. PMB 4136, Houston, TX 77043
                 </p>
+                <p className="text-[11px] text-[#A99E8E]">
+                  Sister Studio:{' '}
+                  <a
+                    href="https://www.openhorizonprints.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-[#E5C178] underline underline-offset-4 transition"
+                  >
+                    Open Horizon Prints
+                  </a>{' '}
+                  (Skyline Jigsaw Puzzles)
+                </p>
               </div>
             </div>
           </div>
