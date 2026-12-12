@@ -104,14 +104,28 @@ export default function OccasionGiftGuidePage({
         </p>
 
         <div className="p-4 bg-[#261A13]/85 border border-[#D8AE64]/35 text-xs text-[#EDE4D4] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span>✦ {guide.highlightTip}</span>
+          <span>{guide.highlightTip}</span>
           <Link
             href="#featured-customizer"
             className="px-4 py-2 bg-[#E5C178] text-[#261A13] font-mono-tech text-[11px] uppercase tracking-wider font-semibold shrink-0 text-center"
           >
-            Customize Live Below ↓
+            Customize Live Below
           </Link>
         </div>
+
+        {products.some((p) => p.supportsDigitalDownload) && (
+          <div className="p-3.5 bg-[#1B3027]/90 border border-[#E5C178]/30 text-xs text-[#F7F4ED] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              <strong>Need a gift tonight?</strong> Select <strong>Instant Digital Print File ($19)</strong> in the customizer to download a 300 DPI printable file immediately after checkout with zero shipping wait.
+            </span>
+            <Link
+              href="#featured-customizer"
+              className="text-[#E5C178] font-mono-tech text-[11px] uppercase tracking-wider underline shrink-0"
+            >
+              Select Digital Option
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Curated Products for This Occasion */}

@@ -47,8 +47,11 @@ export async function GET() {
       const shortVariantLabel = variant.label.split('—')[0].trim()
       const rawTitle = `${seoBaseTitle} (${shortVariantLabel})`.slice(0, 148)
       const fullTitle = escapeXml(rawTitle)
+      const digitalNote = product.supportsDigitalDownload
+        ? ' Also available as a $19 instant 300 DPI printable download.'
+        : ''
       const fullDesc = escapeXml(
-        `${product.description} (${variant.subtitle}). Handcrafted to order in US studios in 2-4 days with live interactive previewing, Instant Printable Gift Presentation Card, and complimentary tracked US delivery (3-5 days transit).`
+        `${product.description} (${variant.subtitle}).${digitalNote} Handcrafted to order in US studios in 2-4 days with live interactive previewing, Instant Printable Gift Presentation Card, and complimentary tracked US delivery (3-5 days transit).`
       )
       const primaryImage = `${baseUrl}${product.previewImage}?v=2`
       const additionalImagesXml = [

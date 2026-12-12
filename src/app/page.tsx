@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { EVERMARK_CATALOG } from '@/lib/catalog'
 import LivePrintCustomizer from '@/components/LivePrintCustomizer'
 import OccasionCatalogGrid from '@/components/OccasionCatalogGrid'
+import { OCCASION_GUIDES } from '@/lib/occasion-guides'
 import AdUnit from '@/components/AdUnit'
 
 export const metadata: Metadata = {
@@ -152,6 +153,29 @@ export default function EvermarkHomePage() {
 
       {/* Curated Gallery Catalog: Occasion & Recipient Filters + Verified Collector Homes */}
       <OccasionCatalogGrid />
+
+      {/* SEO Internal Link Bar: Dedicated Gift Occasion Guides */}
+      <section className="bg-[#F3EFE6] border border-[#CBB89F] p-5 sm:p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] font-mono-tech uppercase tracking-[0.18em] text-[#9E472A] font-semibold">
+            CURATED GIFT GUIDES BY OCCASION
+          </span>
+          <span className="text-xs text-[#5C4D42]">
+            Free tracked US shipping on all physical keepsakes, or $19 instant printable downloads on select wall art.
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          {OCCASION_GUIDES.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={`/gifts/${guide.slug}`}
+              className="px-3.5 py-2 bg-[#FDFBF7] hover:bg-[#1B3027] hover:text-[#F7F4ED] border border-[#CBB89F] text-xs font-medium text-[#261A13] transition"
+            >
+              {guide.title}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <AdUnit slot="4800798822" />
 
