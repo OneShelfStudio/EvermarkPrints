@@ -415,6 +415,9 @@ export default function RootLayout({
                 <Link href="/track" className="hover:underline underline-offset-4">
                   Track Order
                 </Link>
+                <Link href="/reviews" className="hover:underline underline-offset-4">
+                  Reviews
+                </Link>
                 <Link href="/refunds" className="hover:underline underline-offset-4">
                   Refund Policy
                 </Link>

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { EVERMARK_CATALOG, getEvermarkProductBySlug } from '@/lib/catalog'
 import LivePrintCustomizer from '@/components/LivePrintCustomizer'
+import ProductVerifiedReviews from '@/components/ProductVerifiedReviews'
 
 export function generateStaticParams() {
   return EVERMARK_CATALOG.map((p) => ({ slug: p.slug }))
@@ -193,6 +194,8 @@ export default function CreateCustomPrintPage({
         </div>
 
         <LivePrintCustomizer key={product.slug} product={product} />
+
+        <ProductVerifiedReviews productSlug={product.slug} />
       </div>
     </>
   )

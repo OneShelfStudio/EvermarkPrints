@@ -120,7 +120,88 @@ export async function GET() {
     }
   }
 
-  return NextResponse.json({ ok: true, processed: leads.length, sent: sentCount })
+  // 2. Send post-delivery review request 7 days after shipment
+  const sevenDaysAgoIso = new Date(now - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const reviewQuery = encodeURIComponent(
+    `*[_type == "evermarkOrder" && defined(customerEmail) && defined(shippedAt) && shippedAt <= "${sevenDaysAgoIso}" && !defined(reviewRequestedAt)][0..10]`
+  )
+  let reviewSentCount = 0
+  try {
+    const revRes = await fetch(
+      `https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${reviewQuery}`,
+      { headers: { Authorization: `Bearer ${sanityToken}` }, cache: 'no-store' }
+    )
+    const revData = revRes.ok ? await revRes.json() : { result: [] }
+    const orders: Array<{
+      _id: string
+      stripeSessionId?: string
+      customerEmail?: string
+      customerName?: string
+      productSlug?: string
+    }> = revData?.result || []
+
+    for (const order of orders) {
+      const cEmail = String(order.customerEmail || '').trim().toLowerCase()
+      if (!cEmail) continue
+      const reviewUrl = `https://www.evermarkprints.com/reviews?order=${encodeURIComponent(
+        order.stripeSessionId || cEmail
+      )}&slug=${encodeURIComponent(order.productSlug || 'custom-star-map')}`
+
+      const revHtml = `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FCFBF8; border: 1px solid #CBB89F; padding: 32px; color: #261A13;">
+          <div style="border-bottom: 2px solid #1B3027; padding-bottom: 16px; margin-bottom: 24px;">
+            <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">DELIVERY CHECK-IN · VERIFIED REVIEW</span>
+            <h1 style="font-size: 24px; margin: 6px 0 0; color: #1B3027;">How Did Your Keepsake Turn Out?</h1>
+          </div>
+          <p style="font-size: 14px; line-height: 1.6; color: #4A3B31;">
+            Hello ${order.customerName || 'there'}, your Evermark Prints order should have arrived by now. If you have 30 seconds, we would appreciate an honest verified review of the print quality and packaging.
+          </p>
+          <div style="text-align: center; margin: 28px 0;">
+            <a href="${reviewUrl}" style="display: inline-block; background: #1B3027; color: #F7F4ED; text-decoration: none; padding: 13px 26px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.12em;">Leave a Verified Review</a>
+          </div>
+          <div style="border-top: 1px solid #DDD5C7; padding-top: 16px; margin-top: 20px; font-size: 12px; color: #7A6F63; text-align: center;">
+            Evermark Prints · US Archival Press<br />
+            Need anything adjusted or replaced? Reply directly or email <a href="mailto:concierge@evermarkprints.com" style="color: #9E472A;">concierge@evermarkprints.com</a>.
+          </div>
+        </div>
+      `
+      const sendRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [cEmail],
+          subject: 'Quick check-in on your Evermark Prints order',
+          html: revHtml,
+        }),
+      })
+      if (sendRes.ok) {
+        await fetch(`https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/mutate/${sanityDataset}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${sanityToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            mutations: [{ patch: { id: order._id, set: { reviewRequestedAt: new Date().toISOString() } } }],
+          }),
+        }).catch(() => {})
+        reviewSentCount++
+      }
+    }
+  } catch {
+    // Non-blocking
+  }
+
+  return NextResponse.json({
+    ok: true,
+    processed: leads.length,
+    sent: sentCount,
+    reviewRequestsSent: reviewSentCount,
+  })
 }
 
 async function markFollowUpSent(
