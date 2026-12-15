@@ -4,8 +4,11 @@
  * and order confirmation emails to customers via Resend REST API.
  */
 
+import { formatEvermarkOrderNumber } from '@/lib/orderNumber'
+
 interface OrderNotificationData {
   orderId: string
+  orderNumber?: string
   customerName: string
   customerEmail: string
   productTitle: string
@@ -45,6 +48,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
       }`.trim()
     : 'Standard US Delivery'
 
+  const displayOrderNo = data.orderNumber || formatEvermarkOrderNumber(data.orderId)
   const stripeFeeUsd = data.amountUsd > 0 ? Number((data.amountUsd * 0.029 + 0.3).toFixed(2)) : 0
   const hasPrintifyCost = typeof data.printifyCostUsd === 'number'
   const printifySpendUsd = hasPrintifyCost ? Number(data.printifyCostUsd) : 0
@@ -72,7 +76,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
       </div>
 
       <div style="background: #F3EFE6; border: 1px solid #DDD5C7; padding: 20px; margin-bottom: 24px;">
-        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Stripe Order #:</strong> ${data.orderId}</p>
+        <p style="margin: 0 0 8px; font-size: 14px;"><strong>Order #:</strong> ${displayOrderNo}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Printify Order #:</strong> ${data.printifyOrderId || (data.isDigitalDownload ? 'N/A (Instant Digital Download)' : 'Pending / Hold')}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Item Ordered:</strong> ${data.productTitle} — ${data.formatLabel}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Customer:</strong> ${data.customerName} (${data.customerEmail})</p>
@@ -183,7 +187,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
       body: JSON.stringify({
         from: fromEmail,
         to: [ownerEmail],
-        subject: `[Evermark Sale ${profitLabel} Profit] $${data.amountUsd.toFixed(2)} - ${data.productTitle} (${data.printifyOrderId ? `Printify #${data.printifyOrderId}` : 'Digital'})`,
+        subject: `[Evermark Sale ${profitLabel} Profit] ${displayOrderNo} ($${data.amountUsd.toFixed(2)}) - ${data.productTitle}`,
         html: ownerHtml,
       }),
     })
@@ -199,7 +203,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
         body: JSON.stringify({
           from: fromEmail,
           to: [data.customerEmail],
-          subject: `Your Evermark Prints Commission is Confirmed (${data.orderId.slice(0, 16)})`,
+          subject: `Your Evermark Prints Commission is Confirmed (${displayOrderNo})`,
           html: customerHtml,
         }),
       })

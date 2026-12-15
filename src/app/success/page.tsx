@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { COMPANION_ADD_ONS, EVERMARK_CATALOG } from '@/lib/catalog'
 import { saveStoredBag } from '@/components/OrderBagDrawer'
+import { formatEvermarkOrderNumber } from '@/lib/orderNumber'
 import AdUnit from '@/components/AdUnit'
 
 interface SavedCustomPrint {
@@ -235,7 +236,7 @@ function SuccessContent() {
 
         {sessionId && (
           <p className="text-xs text-[#7A6F63] font-mono-tech">
-            ORDER REFERENCE: {sessionId.slice(0, 28)}... ·{' '}
+            ORDER NUMBER: <strong className="text-[#171513]">{formatEvermarkOrderNumber(sessionId)}</strong> ·{' '}
             <Link
               href={`/track?q=${encodeURIComponent(sessionId)}&edit=1`}
               className="underline text-[#1B3027] font-semibold"

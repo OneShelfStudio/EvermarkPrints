@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { resolveSanityProjectId } from '@/lib/sanity'
+import { sendShipmentNotificationEmail } from '@/lib/email'
+import { getEvermarkProductBySlug } from '@/lib/catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -196,11 +198,102 @@ export async function GET() {
     // Non-blocking
   }
 
+  // 3. Printify Shipment & Tracking Fallback Sync (catches any shipment missed by webhook)
+  let trackingSyncedCount = 0
+  const printifyToken = process.env.PRINTIFY_API_TOKEN
+  const shopId = process.env.PRINTIFY_SHOP_ID || '29416532'
+  const sheetsWebhookUrl = process.env.EVERMARK_SHEETS_WEBHOOK_URL
+
+  if (printifyToken) {
+    try {
+      const pRes = await fetch(
+        `https://api.printify.com/v1/shops/${shopId}/orders.json?limit=15`,
+        { headers: { Authorization: `Bearer ${printifyToken}` }, cache: 'no-store' }
+      )
+      if (pRes.ok) {
+        const pJson = await pRes.json()
+        for (const pOrder of pJson?.data || []) {
+          const shipment = pOrder?.shipments?.[0]
+          if (!shipment?.number) continue
+          const findQ = encodeURIComponent(
+            `*[_type == "evermarkOrder" && printifyOrderId == "${pOrder.id}"][0]{_id, stripeSessionId, customerEmail, customerName, productSlug, trackingNumber}`
+          )
+          const findRes = await fetch(
+            `https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${findQ}`,
+            { headers: { Authorization: `Bearer ${sanityToken}` }, cache: 'no-store' }
+          )
+          const doc = findRes.ok ? (await findRes.json())?.result : null
+          if (!doc || doc.trackingNumber) continue
+
+          const carrier = String(shipment.carrier || 'USPS').toUpperCase()
+          const trackingNumber = String(shipment.number)
+          const trackingUrl =
+            shipment.url ||
+            `https://easyordertracking.aftership.com/${encodeURIComponent(trackingNumber)}`
+
+          await fetch(`https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/mutate/${sanityDataset}`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${sanityToken}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              mutations: [
+                {
+                  patch: {
+                    id: doc._id,
+                    set: {
+                      trackingCarrier: carrier,
+                      trackingNumber,
+                      trackingUrl,
+                      shippedAt: new Date().toISOString(),
+                    },
+                  },
+                },
+              ],
+            }),
+          }).catch(() => {})
+
+          if (sheetsWebhookUrl) {
+            await fetch(sheetsWebhookUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'update_tracking',
+                printifyOrderId: String(pOrder.id),
+                status: 'Shipped',
+                trackingNumber,
+              }),
+            }).catch(() => {})
+          }
+
+          if (doc.customerEmail) {
+            const prod = getEvermarkProductBySlug(doc.productSlug || 'custom-star-map')
+            await sendShipmentNotificationEmail({
+              orderId: doc.stripeSessionId || pOrder.id,
+              customerEmail: doc.customerEmail,
+              customerName: doc.customerName || 'Collector',
+              productTitle: prod?.shortTitle || 'Custom Keepsake',
+              formatLabel: prod?.physicalMedium || 'Studio Edition',
+              trackingCarrier: carrier,
+              trackingNumber,
+              trackingUrl,
+            })
+          }
+          trackingSyncedCount++
+        }
+      }
+    } catch {
+      // Non-blocking
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     processed: leads.length,
     sent: sentCount,
     reviewRequestsSent: reviewSentCount,
+    trackingSynced: trackingSyncedCount,
   })
 }
 

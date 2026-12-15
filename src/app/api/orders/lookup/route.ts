@@ -72,7 +72,31 @@ export async function GET(req: Request) {
 
     const matchedSessions = []
 
-    if (query.startsWith('cs_')) {
+    if (query.toUpperCase().startsWith('EVM-')) {
+      const sanityProjectId = resolveSanityProjectId()
+      const sanityDataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+      const sanityToken = process.env.SANITY_API_TOKEN
+      if (sanityProjectId) {
+        try {
+          const sq = encodeURIComponent(
+            `*[_type == "evermarkOrder" && upper(orderNumber) == "${query.toUpperCase().replace(/"/g, '')}"][0].stripeSessionId`
+          )
+          const headers: Record<string, string> = {}
+          if (sanityToken) headers.Authorization = `Bearer ${sanityToken}`
+          const sRes = await fetch(
+            `https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${sq}`,
+            { headers, cache: 'no-store' }
+          )
+          const sData = sRes.ok ? await sRes.json() : null
+          if (sData?.result) {
+            const s = await stripe.checkout.sessions.retrieve(sData.result)
+            if (s && s.payment_status === 'paid') matchedSessions.push(s)
+          }
+        } catch {
+          // Non-blocking
+        }
+      }
+    } else if (query.startsWith('cs_')) {
       try {
         const s = await stripe.checkout.sessions.retrieve(query)
         if (s && s.payment_status === 'paid') {

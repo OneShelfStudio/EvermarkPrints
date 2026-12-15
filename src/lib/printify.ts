@@ -6,6 +6,7 @@ import {
   resolvePrintifyVariantId,
 } from '@/lib/catalog'
 import { sendOrderAlertEmail } from '@/lib/email'
+import { formatEvermarkOrderNumber } from '@/lib/orderNumber'
 import { resolveSanityProjectId } from '@/lib/sanity'
 
 const PRINTIFY_BASE_URL = 'https://api.printify.com/v1'
@@ -85,6 +86,7 @@ export async function processCompletedEvermarkOrder(
     resolvePrintifyVariantId(matchedVariant, meta.frameFinishId)
 
   const docId = `evermark_order_${session.id.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const orderNumber = formatEvermarkOrderNumber(session.id)
   let existingPrintifyOrderId: string | null = null
   if (sanityProjectId) {
     try {
@@ -250,7 +252,7 @@ export async function processCompletedEvermarkOrder(
 
       const baseOrderPayload = {
         external_id: session.id.slice(0, 48),
-        label: `${product.sku} - ${meta.headline || product.shortTitle}`.slice(0, 48),
+        label: `${orderNumber} · ${product.sku} - ${meta.headline || product.shortTitle}`.slice(0, 48),
         shipping_method: 1,
         is_printify_express: false,
         send_shipping_notification: false,
@@ -333,6 +335,7 @@ export async function processCompletedEvermarkOrder(
                 createOrReplace: {
                   _id: docId,
                   _type: 'evermarkOrder',
+                  orderNumber,
                   stripeSessionId: session.id,
                   parentOrderSessionId: meta.parentOrderSessionId || null,
                   printifyOrderId,
@@ -372,6 +375,7 @@ export async function processCompletedEvermarkOrder(
   try {
     await sendOrderAlertEmail({
       orderId: session.id,
+      orderNumber,
       customerName: session.customer_details?.name || 'Collector',
       customerEmail: session.customer_details?.email || '',
       productTitle: product.title,
@@ -405,7 +409,7 @@ export async function processCompletedEvermarkOrder(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           orderDate: new Date().toISOString().slice(0, 10),
-          stripeOrderId: session.id.slice(0, 16),
+          stripeOrderId: orderNumber,
           printifyOrderId: printifyOrderId || (isDigitalDownload ? 'DIGITAL' : ''),
           customerName: session.customer_details?.name || 'Collector',
           customerEmail: session.customer_details?.email || '',

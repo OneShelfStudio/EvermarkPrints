@@ -53,7 +53,10 @@ export async function GET() {
       const fullDesc = escapeXml(
         `${product.description} (${variant.subtitle}).${digitalNote} Handcrafted to order in US studios in 2-4 days with live interactive previewing, Instant Printable Gift Presentation Card, and complimentary tracked US delivery (3-5 days transit).`
       )
-      const primaryImage = `${baseUrl}${product.previewImage}?v=2`
+      const primaryImage =
+        product.slug === 'custom-book-stack-print'
+          ? `${baseUrl}/mockups/custom-book-stack-print-2.webp?v=2`
+          : `${baseUrl}${product.previewImage}?v=2`
       const additionalImagesXml = [
         ...product.mockupGallery.slice(1, 4).map((img) => `${baseUrl}${img}?v=2`),
         `${baseUrl}/pins/${product.slug}-pin.webp?v=2`,
