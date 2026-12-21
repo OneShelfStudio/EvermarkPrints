@@ -118,7 +118,6 @@ const organizationJsonLd = {
       description:
         'Bespoke American archival studio crafting custom night sky star maps, jacquard woven throw blankets, chiseled stone slate plaques, crystal acrylic blocks, voice waveforms, and pet portraits.',
       email: 'concierge@evermarkprints.com',
-      telephone: '+1-401-559-1738',
       priceRange: '$$',
       sameAs: ['https://www.pinterest.com/evermarkprints/'],
       address: {
@@ -310,12 +309,9 @@ export default function RootLayout({
                 </p>
                 <p className="text-[#D0C5B4]">
                   PHONE SUPPORT:{' '}
-                  <a
-                    href="tel:+14015591738"
-                    className="text-white underline underline-offset-4 font-semibold text-[#E5C178]"
-                  >
-                    (401) 559-1738
-                  </a>
+                  <Link href="/contact" className="text-[#E5C178] underline underline-offset-4">
+                    Request a Callback
+                  </Link>
                 </p>
                 <p className="text-[10px] text-[#A99E8E]">
                   Mon–Fri 9:00 AM – 6:00 PM CST · Dedicated Houston, TX Studio

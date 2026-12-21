@@ -4,7 +4,7 @@ import Link from 'next/link'
 export const metadata: Metadata = {
   title: 'Contact Us & Archival Studio Support | Evermark Prints',
   description:
-    'Get in touch with the Evermark Prints studio concierge. Reach us by phone at (401) 559-1738, email concierge@evermarkprints.com, or visit our Houston, TX headquarters.',
+    'Get in touch with the Evermark Prints studio concierge. Email concierge@evermarkprints.com, request a callback anytime, or view our Houston, TX business address.',
   alternates: {
     canonical: 'https://www.evermarkprints.com/contact',
   },
@@ -30,21 +30,17 @@ export default function ContactPage() {
 
         {/* Contact Info Grid */}
         <div className="grid md:grid-cols-3 gap-6">
-          {/* Phone */}
+          {/* Callback Request */}
           <div className="bg-[#FAF6F0] border border-[#D8C9B6] p-6 space-y-2">
             <span className="text-xs font-mono-tech uppercase tracking-wider text-[#1B3027] font-semibold block">
-              Direct Phone Support
+              Request a Callback
             </span>
-            <a
-              href="tel:+14015591738"
-              className="text-lg font-serif font-medium text-[#1B3027] hover:text-[#8C583A] transition block"
-            >
-              (401) 559-1738
-            </a>
+            <p className="text-base font-serif font-medium text-[#1B3027]">
+              Scheduled Phone Support
+            </p>
             <p className="text-xs text-[#5C4D42] leading-relaxed">
-              Mon – Fri: 9:00 AM – 6:00 PM CST
-              <br />
-              Toll-free customer assistance &amp; telephone inquiries.
+              Open the Studio Concierge widget in the top menu and select{' '}
+              <strong>Request Call</strong> to leave your number and preferred time.
             </p>
           </div>
 
@@ -199,10 +195,7 @@ export default function ContactPage() {
                   <strong>Registered Address:</strong> 1321 Upland Dr. PMB 4136, Houston, TX 77043
                 </p>
                 <p>
-                  <strong>Phone:</strong>{' '}
-                  <a href="tel:+14015591738" className="underline hover:text-[#8C583A]">
-                    (401) 559-1738
-                  </a>
+                  <strong>Phone Support:</strong> By scheduled callback via Studio Concierge
                 </p>
                 <p>
                   <strong>Email:</strong>{' '}
