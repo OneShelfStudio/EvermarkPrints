@@ -111,6 +111,7 @@ export async function GET() {
       body: JSON.stringify({
         from: fromEmail,
         to: [email],
+        reply_to: process.env.STUDIO_ALERT_EMAIL || 'ryanb@digital-dads-llc.com',
         subject: `Your saved ${productTitle} design (+ 15% off code WELCOME15)`,
         html,
       }),
@@ -176,6 +177,7 @@ export async function GET() {
         body: JSON.stringify({
           from: fromEmail,
           to: [cEmail],
+          reply_to: process.env.STUDIO_ALERT_EMAIL || 'ryanb@digital-dads-llc.com',
           subject: 'Quick check-in on your Evermark Prints order',
           html: revHtml,
         }),

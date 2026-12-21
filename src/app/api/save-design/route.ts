@@ -136,7 +136,7 @@ export async function POST(req: Request) {
           from: fromEmail,
           to: [cleanEmail],
           bcc: [ownerEmail],
-          reply_to: 'concierge@evermarkprints.com',
+          reply_to: ownerEmail,
           subject: `Your Saved Custom Proof: ${productTitle || 'Evermark Keepsake'} (+ 15% Off Code WELCOME15)`,
           html: customerHtml,
         }),

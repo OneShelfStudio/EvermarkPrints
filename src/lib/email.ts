@@ -203,6 +203,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
         body: JSON.stringify({
           from: fromEmail,
           to: [data.customerEmail],
+          reply_to: ownerEmail,
           subject: `Your Evermark Prints Commission is Confirmed (${displayOrderNo})`,
           html: customerHtml,
         }),
@@ -298,6 +299,7 @@ export async function sendShipmentNotificationEmail(data: ShipmentNotificationDa
         body: JSON.stringify({
           from: fromEmail,
           to: [data.customerEmail],
+          reply_to: ownerEmail,
           subject: `Your Evermark Prints Keepsake Has Shipped! (${data.trackingCarrier} Tracking Inside)`,
           html: customerHtml,
         }),
