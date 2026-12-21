@@ -2192,13 +2192,57 @@ export default function LivePrintCustomizer({
           })
         )
 
-        if (previewDataUrl) {
+        let uploadDataUrl = previewDataUrl
+        if (cleanCanvas && product.formFactor === 'woven-blanket' && !isDigitalOnly) {
+          // Printify Blueprint 1626 weaves on horizontal (landscape) looms across all 3 sizes.
+          // Rotate the upright portrait design 90 deg CCW and pad with the exact corner background
+          // color (96% safe inset) so the finished blanket displays vertically with zero cropping.
+          const targetDims: Record<string, [number, number]> = {
+            'blanket-52x37': [2496, 1776], // exact 4992x3552 ratio
+            'blanket-60x50': [2880, 2400], // exact 5760x4800 ratio
+            'blanket-80x60': [2560, 1920], // exact 7680x5760 ratio
+          }
+          const [targetW, targetH] = targetDims[activeVariant.id] || [2560, 1920]
+          const rotCanvas = document.createElement('canvas')
+          rotCanvas.width = targetW
+          rotCanvas.height = targetH
+          const rCtx = rotCanvas.getContext('2d')
+          if (rCtx) {
+            let bgHex = '#FAF7F0'
+            try {
+              const sCtx = cleanCanvas.getContext('2d')
+              if (sCtx) {
+                const px = sCtx.getImageData(5, 5, 1, 1).data
+                bgHex = `rgb(${px[0]}, ${px[1]}, ${px[2]})`
+              }
+            } catch {
+              // Keep default warm cream background
+            }
+            rCtx.fillStyle = bgHex
+            rCtx.fillRect(0, 0, targetW, targetH)
+            // After -90 deg rotation, source height spans targetW and source width spans targetH
+            const scale = Math.min(
+              (targetW * 0.96) / cleanCanvas.height,
+              (targetH * 0.96) / cleanCanvas.width
+            )
+            const drawW = cleanCanvas.width * scale
+            const drawH = cleanCanvas.height * scale
+            rCtx.save()
+            rCtx.translate(targetW / 2, targetH / 2)
+            rCtx.rotate(-Math.PI / 2)
+            rCtx.drawImage(cleanCanvas, -drawW / 2, -drawH / 2, drawW, drawH)
+            rCtx.restore()
+            uploadDataUrl = rotCanvas.toDataURL('image/jpeg', 0.94)
+          }
+        }
+
+        if (uploadDataUrl) {
           try {
             const upRes = await fetch('/api/artwork-upload', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                dataUrl: previewDataUrl,
+                dataUrl: uploadDataUrl,
                 productSlug: product.slug,
                 sku: product.sku,
                 headline,
