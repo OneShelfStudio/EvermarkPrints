@@ -1021,8 +1021,10 @@ export default function LivePrintCustomizer({
 
       // If customer uploaded a photo on First Dance Vinyl Song Portrait, embed it inside the center record label!
       if (product.supportsPhotoUpload && uploadedPhotoEl) {
-        const medRadius = 112
-        const medY = 426
+        // Measured from gold-vinyl-luxe.webp (896x1200) scaled to 960x1200 logical canvas:
+        // red center label bbox sits centered at (479.5, 505.5) with radius ~138.8
+        const medRadius = 139
+        const medY = 506
         ctx.save()
         ctx.beginPath()
         ctx.arc(cx, medY, medRadius, 0, Math.PI * 2)
