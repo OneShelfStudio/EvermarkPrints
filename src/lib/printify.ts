@@ -157,10 +157,12 @@ export async function processCompletedEvermarkOrder(
   }
 
   const addr = resolvedAddress
+  // Hold ALL physical orders for owner visual verification before submitting to Printify.
+  // Only submit when explicitly released via forcePrintifySubmit: true.
   const shouldSubmitToPrintify =
     !isDigitalDownload &&
     !existingPrintifyOrderId &&
-    (!isCustomizeLater || Boolean(options?.forcePrintifySubmit))
+    Boolean(options?.forcePrintifySubmit)
   if (shouldSubmitToPrintify && printifyToken && addr?.line1 && addr?.city && addr?.postal_code) {
     try {
       const fullName = (resolvedName || 'Evermark Collector').trim()
@@ -379,7 +381,7 @@ export async function processCompletedEvermarkOrder(
       customerName: session.customer_details?.name || 'Collector',
       customerEmail: session.customer_details?.email || '',
       productTitle: product.title,
-      formatLabel: meta.formatLabel || product.variants[0].label,
+      formatLabel: meta.formatLabel || matchedVariant.label,
       amountUsd: session.amount_total ? session.amount_total / 100 : 0,
       headline: meta.headline || '',
       subline: meta.subline || '',
@@ -413,11 +415,17 @@ export async function processCompletedEvermarkOrder(
           printifyOrderId: printifyOrderId || (isDigitalDownload ? 'DIGITAL' : ''),
           customerName: session.customer_details?.name || 'Collector',
           customerEmail: session.customer_details?.email || '',
-          item: `${product.shortTitle} (${meta.formatLabel || product.variants[0].label})`,
+          item: `${product.shortTitle} (${meta.formatLabel || matchedVariant.label})`,
           customerPaid: amountUsd,
           stripeFee,
           printifyCost: typeof printifyCostUsd === 'number' ? printifyCostUsd : 0,
-          status: isDigitalDownload ? 'Digital Delivered' : isCustomizeLater ? 'Hold for Proof' : 'In Production',
+          status: isDigitalDownload
+            ? 'Digital Delivered'
+            : printifyOrderId
+              ? 'In Production'
+              : isCustomizeLater
+                ? 'Hold for Proof'
+                : 'Hold for Visual Review',
         }),
       })
     } catch (err) {

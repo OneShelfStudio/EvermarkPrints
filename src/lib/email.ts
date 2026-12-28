@@ -61,7 +61,13 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
   const ownerHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #FCFBF8; border: 1px solid #DDD5C7; padding: 32px; color: #261A13;">
       <div style="border-bottom: 2px solid #1B3027; padding-bottom: 16px; margin-bottom: 24px;">
-        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">NEW EVERMARK SALE · PRINTIFY AUTO-FULFILLMENT</span>
+        <span style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #9E472A; font-weight: 600;">${
+          data.isDigitalDownload
+            ? 'NEW EVERMARK SALE · DIGITAL DOWNLOAD'
+            : data.printifyOrderId
+              ? 'NEW EVERMARK SALE · SENT TO PRINTIFY'
+              : 'NEW EVERMARK SALE · HELD FOR VISUAL REVIEW'
+        }</span>
         <h1 style="font-size: 26px; margin: 6px 0 0; color: #1B3027;">Order Placed (${profitLabel} Net Profit)</h1>
       </div>
 
@@ -81,7 +87,7 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Item Ordered:</strong> ${data.productTitle} — ${data.formatLabel}</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Customer:</strong> ${data.customerName} (${data.customerEmail})</p>
         <p style="margin: 0 0 8px; font-size: 14px;"><strong>Ship To:</strong> ${addrStr}</p>
-        <p style="margin: 0; font-size: 14px; color: ${data.customizeLater ? '#9E472A' : '#1B3027'};"><strong>Mode:</strong> ${data.isDigitalDownload ? 'Instant Digital Download ($0 Fulfillment Cost)' : data.customizeLater ? 'HOLD FOR CUSTOMER PERSONALIZATION (Customize Later Selected)' : 'Immediate Studio Production'}</p>
+        <p style="margin: 0; font-size: 14px; color: ${data.printifyOrderId ? '#1B3027' : '#9E472A'};"><strong>Mode:</strong> ${data.isDigitalDownload ? 'Instant Digital Download ($0 Fulfillment Cost)' : data.printifyOrderId ? 'Submitted to Printify Production' : data.customizeLater ? 'HOLD FOR CUSTOMER PERSONALIZATION (Customize Later Selected)' : 'HELD — Visual Approval Required Before Printify'}</p>
       </div>
 
       <div style="margin-bottom: 24px;">
@@ -94,9 +100,16 @@ export async function sendOrderAlertEmail(data: OrderNotificationData) {
         ${data.giftNote ? `<p style="margin: 8px 0; font-size: 14px;"><strong>Gift Note:</strong> ${data.giftNote}</p>` : ''}
       </div>
 
-      <div style="background: #1B3027; color: #F7F4ED; padding: 16px; text-align: center; margin-bottom: 20px;">
-        <p style="margin: 0 0 10px; font-size: 13px;">Printify Order ID: ${data.printifyOrderId || 'Auto-Queued'}</p>
-        <a href="${data.masterRenderUrl}" style="display: inline-block; background: #D8AE64; color: #1B3027; text-decoration: none; padding: 10px 18px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em;">View Master Vector Artwork →</a>
+      <div style="background: #1B3027; color: #F7F4ED; padding: 18px; text-align: center; margin-bottom: 20px;">
+        <p style="margin: 0 0 10px; font-size: 13px;">Printify Order ID: ${data.printifyOrderId || 'HELD — Not Sent to Printify Yet'}</p>
+        ${
+          data.masterRenderUrl
+            ? `<div style="margin: 12px auto 14px; max-width: 360px; background: #FAF6F0; padding: 6px;">
+                 <img src="${data.masterRenderUrl}" alt="Order Print Proof Preview" style="width: 100%; height: auto; display: block;" />
+               </div>`
+            : ''
+        }
+        <a href="${data.masterRenderUrl}" style="display: inline-block; background: #D8AE64; color: #1B3027; text-decoration: none; padding: 10px 18px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em;">Open Full-Res Print Proof</a>
       </div>
 
       <div style="font-size: 11px; color: #7A6F63; text-align: center;">
