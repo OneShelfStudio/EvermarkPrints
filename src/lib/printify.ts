@@ -140,20 +140,35 @@ export async function processCompletedEvermarkOrder(
   let printifyCostUsd: number | null = isDigitalDownload ? 0 : null
 
   // 1. Submit fulfillment order to Printify Shop 29416532 when API token and shipping address exist
-  let resolvedAddress = session.shipping_details?.address || session.customer_details?.address
-  let resolvedName = session.shipping_details?.name || session.customer_details?.name
+  // NOTE: Stripe Checkout API v2025+ stores recipient shipping address under
+  // session.collected_information.shipping_details (and PaymentIntent.shipping),
+  // NOT session.shipping_details. Never fall back to billing address before checking both!
+  const collectedShipping = (
+    session as unknown as {
+      collected_information?: { shipping_details?: { address?: Stripe.Address | null; name?: string | null } }
+    }
+  ).collected_information?.shipping_details
 
-  // If shipping address was collected on PaymentIntent instead of CheckoutSession
+  let resolvedAddress = collectedShipping?.address || session.shipping_details?.address || null
+  let resolvedName = collectedShipping?.name || session.shipping_details?.name || null
+
+  // Always check PaymentIntent.shipping when CheckoutSession shipping_details are absent
   if ((!resolvedAddress?.line1 || !resolvedAddress?.city) && typeof session.payment_intent === 'string') {
     try {
       const pi = await stripe.paymentIntents.retrieve(session.payment_intent)
-      if (pi.shipping?.address) {
+      if (pi.shipping?.address?.line1) {
         resolvedAddress = pi.shipping.address as Stripe.Address
         resolvedName = pi.shipping.name || resolvedName
       }
     } catch {
       // Non-blocking
     }
+  }
+
+  // Only fall back to billing address as a last resort if no shipping address exists anywhere
+  if (!resolvedAddress?.line1 || !resolvedAddress?.city) {
+    resolvedAddress = session.customer_details?.address || null
+    resolvedName = resolvedName || session.customer_details?.name || null
   }
 
   const addr = resolvedAddress
