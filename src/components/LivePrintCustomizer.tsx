@@ -982,10 +982,10 @@ export default function LivePrintCustomizer({
       }
     } else if (basePlateEl && product.mode !== 'soundwave') {
       if (isDarkPaper && product.mode === 'vinyl_lyric') {
-        // Circular Vinyl Disc Clip on Dark Study / Midnight Palettes (Eliminates White Box Around Disc)
+        // Circular Vinyl Disc Clip on Dark Study / Midnight Palettes (Centered at cy=506 to match gold-vinyl-luxe.webp)
         ctx.save()
         ctx.beginPath()
-        ctx.arc(cx, 420, 354, 0, Math.PI * 2)
+        ctx.arc(cx, 506, 390, 0, Math.PI * 2)
         ctx.clip()
         ctx.drawImage(basePlateEl, 0, 0, W, H)
         ctx.restore()
@@ -995,7 +995,7 @@ export default function LivePrintCustomizer({
         ctx.globalAlpha = 0.78
         ctx.lineWidth = 2.5
         ctx.beginPath()
-        ctx.arc(cx, 420, 355, 0, Math.PI * 2)
+        ctx.arc(cx, 506, 391, 0, Math.PI * 2)
         ctx.stroke()
         ctx.restore()
       } else if (isDarkPaper) {
@@ -2235,6 +2235,43 @@ export default function LivePrintCustomizer({
             rCtx.drawImage(cleanCanvas, -drawW / 2, -drawH / 2, drawW, drawH)
             rCtx.restore()
             uploadDataUrl = rotCanvas.toDataURL('image/jpeg', 0.94)
+          }
+        } else if (cleanCanvas && product.formFactor === 'amber-candle' && !isDigitalOnly) {
+          // Printify Blueprint 1468 candle label is slightly landscape (612x531).
+          // Pad upright design into exact 1224x1062 ratio with matching corner background so nothing crops.
+          const targetW = 1224
+          const targetH = 1062
+          const padCanvas = document.createElement('canvas')
+          padCanvas.width = targetW
+          padCanvas.height = targetH
+          const pCtx = padCanvas.getContext('2d')
+          if (pCtx) {
+            let bgHex = '#FAF7F0'
+            try {
+              const sCtx = cleanCanvas.getContext('2d')
+              if (sCtx) {
+                const px = sCtx.getImageData(5, 5, 1, 1).data
+                bgHex = `rgb(${px[0]}, ${px[1]}, ${px[2]})`
+              }
+            } catch {
+              // Keep default warm cream background
+            }
+            pCtx.fillStyle = bgHex
+            pCtx.fillRect(0, 0, targetW, targetH)
+            const scale = Math.min(
+              (targetW * 0.94) / cleanCanvas.width,
+              (targetH * 0.94) / cleanCanvas.height
+            )
+            const drawW = cleanCanvas.width * scale
+            const drawH = cleanCanvas.height * scale
+            pCtx.drawImage(
+              cleanCanvas,
+              (targetW - drawW) / 2,
+              (targetH - drawH) / 2,
+              drawW,
+              drawH
+            )
+            uploadDataUrl = padCanvas.toDataURL('image/jpeg', 0.94)
           }
         }
 
