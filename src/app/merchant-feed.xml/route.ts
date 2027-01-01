@@ -12,29 +12,29 @@ function escapeXml(str: string): string {
 
 const SEARCH_INTENT_TITLE_MAP: Record<string, string> = {
   'custom-star-map':
-    'Custom Night Sky Star Map Framed Print - Personalized Anniversary & Wedding Gift',
+    "Custom Night Sky Star Map Framed Print - Personalized Valentine's Day & Anniversary Gift",
   'custom-soundwave-art':
-    'Custom Voice & Song Soundwave Crystal Acrylic Block (Scannable QR) - Couple Gift',
+    "Personalized Voice & Song Soundwave Acrylic Plaque (Scannable QR) - Valentine's Gift",
   'family-tree-botanical-print':
-    'Custom Family Birth Flower Woven Cotton Throw Blanket - Gift for Mom, Nana & Grandma',
+    "Personalized Family Birth Flower Woven Cotton Blanket - Gift for Mom, Wife & Grandma",
   'coastal-bathymetry-chart':
-    'Custom Nautical Harbor & Bathymetry Chart on Chiseled Stone Slate - Lake & Coastal Gift',
+    "Custom Lake & Harbor Chart on Chiseled Stone Slate - Personalized Coastal Gift",
   'met-engaged-married-triptych':
-    'Custom Met Engaged Married 3-Chapter Framed Canvas - Personalized Couple & Wedding Gift',
+    "Custom Met Engaged Married 3-Panel Framed Canvas - Valentine's & Anniversary Gift",
   'patent-architectural-triptych':
-    'Custom Nautical Harbor & Coordinates Wood-Topped Wall Tapestry - Coastal & Lake Gift',
+    "Custom Harbor Coordinates Wood-Topped Wall Tapestry - Personalized Lake & Home Gift",
   'custom-book-stack-print':
-    'Custom Family Birth Flower Scented Amber Glass Soy Candle (9oz) - Gift for Mom & Home',
+    "Personalized Birth Flower Soy Candle (9oz Amber Glass) - Valentine's & Mom Gift",
   'custom-vinyl-song-portrait':
-    'Custom First Dance Gold Vinyl Record Framed Canvas (Scannable QR) - Anniversary Gift',
+    "Personalized Gold Vinyl Record Song Canvas with Photo & QR - Valentine's Gift for Couples",
   'custom-pet-memorial':
-    'Custom Pet Photo & Botanical Wreath Birch Wood Plaque - Dog & Cat Memorial Gift',
+    "Custom Pet Portrait & Botanical Wreath Wood Plaque - Dog & Cat Memorial Gift",
   'custom-coordinates-print':
-    'Custom First Home Photo & Coordinates Chiseled Stone Slate - Housewarming Gift',
+    "Personalized First Home Photo & Coordinates Stone Slate - Housewarming & Couple Gift",
   'newborn-birth-stat-portrait':
-    'Custom Newborn Baby Birth Stat Framed Cotton Canvas - Personalized Nursery Gift',
+    "Custom Newborn Baby Birth Stat Framed Canvas - Personalized Nursery Keepsake Gift",
   'marathon-finisher-route-print':
-    'Custom Celestial Star Map & Roman Numeral Date Crystal Acrylic Block - Anniversary Gift',
+    "Personalized Star Map & Date Crystal Acrylic Block - Valentine's Day & Anniversary Gift",
 }
 
 export async function GET() {

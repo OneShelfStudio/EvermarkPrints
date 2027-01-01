@@ -14,6 +14,44 @@ export interface OccasionGuide {
 
 export const OCCASION_GUIDES: OccasionGuide[] = [
   {
+    slug: 'valentines-day-gifts',
+    kicker: 'VALENTINES DAY · COUPLES · CUSTOM KEEPSAKES',
+    title: "Personalized Valentine's Day Gifts for Her & Him",
+    metaTitle:
+      "Personalized Valentine's Day Gifts | Custom Star Maps, Vinyl Song Canvas & Acrylic Plaques",
+    metaDescription:
+      "Order custom Valentine's Day gifts made to order in US studios: night sky star maps, gold vinyl song canvas with photo and QR code, scannable soundwave acrylic plaques, and family birth flower blankets. Free tracked US shipping.",
+    intro:
+      "Give a Valentine's Day gift built around the date, place, or song that started your story. Preview your exact custom night sky, wedding song waveform, or photo vinyl canvas live before checkout. Physical keepsakes ship free in the US in 2 to 4 business days of production plus 3 to 5 days transit, and instant $19 digital downloads are available for last-minute gifting.",
+    highlightTip:
+      'Use code WELCOME15 at checkout for 15% off your order. Physical orders should be placed by February 4 for comfortable delivery before February 14.',
+    productSlugs: [
+      'custom-vinyl-song-portrait',
+      'custom-soundwave-art',
+      'custom-star-map',
+      'met-engaged-married-triptych',
+      'marathon-finisher-route-print',
+      'family-tree-botanical-print',
+    ],
+    faqs: [
+      {
+        question: "When is the deadline to order custom Valentine's Day gifts for Feb 14 delivery?",
+        answer:
+          'We recommend placing physical orders by February 4 for standard free tracked US shipping (2 to 4 business days production plus 3 to 5 business days transit). After that date, our $19 instant digital download option lets you print at home or a local shop the same day.',
+      },
+      {
+        question: 'Can I preview my photo, names, and song before paying?',
+        answer:
+          'Yes. Every product includes a live interactive preview so you can check your exact photo alignment, wording, colors, and frame style before checkout.',
+      },
+      {
+        question: 'How does the scannable QR code on the vinyl and soundwave gifts work?',
+        answer:
+          'Point any phone camera at the QR code on the finished piece to open your song player link directly, with no app download required.',
+      },
+    ],
+  },
+  {
     slug: 'anniversary-couples',
     kicker: 'ANNIVERSARY · WEDDING · FIRST DANCE KEEPSAKES',
     title: 'Personalized Anniversary & Wedding Gifts Crafted in US Studios',
